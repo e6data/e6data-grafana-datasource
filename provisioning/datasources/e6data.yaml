@@ -5,7 +5,9 @@ datasources:
     uid: e6data-mock
     type: e6data-queryengine-datasource
     access: proxy
-    isDefault: true
+    # Not default: a gitignored provisioning/datasources/local.yaml (pointed at a
+    # real cluster) takes the default slot when present for live testing.
+    isDefault: false
     jsonData:
       host: mocke6
       port: 50051
