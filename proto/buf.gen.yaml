@@ -1,0 +1,12 @@
+version: v2
+# Mirrors `mage proto:gen`. Generate with: `buf generate` (run from proto/).
+# Requires protoc-gen-go and protoc-gen-go-grpc on PATH.
+plugins:
+  - local: protoc-gen-go
+    out: ../pkg/protocol/engine
+    opt:
+      - paths=source_relative
+  - local: protoc-gen-go-grpc
+    out: ../pkg/protocol/engine
+    opt:
+      - paths=source_relative

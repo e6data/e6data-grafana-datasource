@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write # create the GitHub Release
+
+jobs:
+  release:
+    name: Build, sign, package, publish
+    runs-on: ubuntu-latest
+    env:
+      # Community/commercial signing token issued in the Grafana Cloud account.
+      GRAFANA_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.26.3', cache: true }
+
+      - name: Resolve version from tag
+        id: ver
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build frontend & backend
+        run: |
+          npm ci
+          npm run build
+          go install github.com/magefile/mage@latest
+          mage -v buildAll
+
+      - name: Stamp plugin.json version/date
+        run: |
+          jq --arg v "${{ steps.ver.outputs.version }}" --arg d "$(date -u +%Y-%m-%d)" \
+            '.info.version=$v | .info.updated=$d' dist/plugin.json > dist/plugin.json.tmp
+          mv dist/plugin.json.tmp dist/plugin.json
+
+      - name: Sign plugin
+        if: ${{ env.GRAFANA_ACCESS_POLICY_TOKEN != '' }}
+        run: npx --yes @grafana/sign-plugin@latest
+
+      - name: Package
+        id: pkg
+        run: |
+          id=$(jq -r .id dist/plugin.json)
+          v=${{ steps.ver.outputs.version }}
+          mv dist "$id"
+          zip -r "${id}-${v}.zip" "$id"
+          sha1sum "${id}-${v}.zip" | cut -d' ' -f1 > "${id}-${v}.zip.sha1"
+          echo "zip=${id}-${v}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Validate signed package
+        uses: grafana/plugin-actions/plugincheck@main
+
+      - name: Extract changelog section
+        id: changelog
+        run: |
+          awk '/^## /{c++} c==2{exit} c==1{print}' CHANGELOG.md > RELEASE_NOTES.md || true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          files: |
+            ${{ steps.pkg.outputs.zip }}
+            ${{ steps.pkg.outputs.zip }}.sha1

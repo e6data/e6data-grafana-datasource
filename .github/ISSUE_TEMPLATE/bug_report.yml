@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a problem with the e6data data source plugin
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug. **Do not include access tokens, credentials, or
+        real cluster hostnames.** For security issues see SECURITY.md instead.
+  - type: input
+    id: plugin-version
+    attributes: { label: Plugin version }
+    validations: { required: true }
+  - type: input
+    id: grafana-version
+    attributes: { label: Grafana version }
+    validations: { required: true }
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Grafana deployment
+      options: [OSS, Enterprise, Cloud]
+    validations: { required: true }
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include steps to reproduce, expected vs actual behavior.
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (redacted)
+      render: shell

@@ -1,0 +1,14 @@
+{
+  "extends": "./.config/tsconfig.json",
+  "ts-node": {
+    "compilerOptions": {
+      "module": "commonjs",
+      "moduleResolution": "node10",
+      "target": "es2018",
+      "esModuleInterop": true,
+      "allowImportingTsExtensions": true,
+      "noEmit": true
+    },
+    "transpileOnly": true
+  }
+}

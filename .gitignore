@@ -1,0 +1,29 @@
+# Go
+/dist/
+/coverage/
+*.test
+*.out
+vendor/
+
+# Node
+node_modules/
+.eslintcache
+/playwright-report/
+/test-results/
+
+# Build artifacts
+/e6data-e6data-datasource/
+*.zip
+*.zip.sha1
+
+# Local / secrets — never commit
+.env
+*.pem
+*.key
+/provisioning/datasources/local.yaml
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
