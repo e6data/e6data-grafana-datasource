@@ -78,7 +78,8 @@ first-party SQL datasources use. The remaining items are largely external
 - [ ] **Manual accessibility pass** on the config and query editors.
 - [x] **Adopted `sqlds` (ADR-0002).** `e6Driver` implements `sqlds.Driver` +
   `Completable` over a `pkg/e6sql` `database/sql` driver; custom backend removed.
-- [ ] **(Hardening) Pin GitHub Actions by commit SHA** in `.github/workflows/*`.
+- [x] **Pinned GitHub Actions by commit SHA** in all `.github/workflows/*`
+  (version kept as a comment so Dependabot still bumps them). PR #16.
 
 ---
 
