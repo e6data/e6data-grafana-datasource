@@ -65,10 +65,10 @@ first-party SQL datasources use. The remaining items are largely external
 - [x] **Contract pinned.** `proto/` is now a buf module (`buf.yaml`) pinned to
   upstream commit `86f94a9…`; `buf lint`/`buf breaking` available. (Still
   recommended long-term: a first-party `e6-engine-api` module — ADR-0001.)
-- [ ] **Branding / plugin id.** Confirm the org slug and final id
-  (`e6data-queryengine-datasource` is a placeholder) and logo/trademark usage with
-  Grafana. Update `src/plugin.json`, `pkg/main.go`, `docker-compose.yaml`,
-  provisioning, and the e2e spec if the id changes.
+- [x] **Branding / plugin id** set: id `e6data-queryengine-datasource` (org `e6data`),
+  real logo `src/img/logo.png`, author/website e6data; module path + links aligned to
+  `github.com/e6data/e6data-grafana-datasource`. (A square SVG logo would polish the
+  catalog tile later.)
 - [ ] **Screenshots.** `plugin.json` `screenshots` is currently empty (so the
   validator passes). Capture real config + query-editor screenshots, add them to
   `src/img/`, and re-add the `screenshots` entries before submission.
@@ -84,8 +84,7 @@ first-party SQL datasources use. The remaining items are largely external
 
 ## 3. Prerequisites — CI / org setup
 
-- [x] **`git init` + first commit** done (branch `main`, commit `9838f7e`).
-  Still TODO: set the GitHub remote + push (needs the repo URL).
+- [x] **git init + pushed** to `github.com/e6data/e6data-grafana-datasource` (`main`).
 - [ ] **GitHub secrets:** `GRAFANA_ACCESS_POLICY_TOKEN` (signing, `release.yml`)
   and optional `SNYK_TOKEN` (`security.yml`).
 - [ ] **CODEOWNERS teams** referenced in `.github/CODEOWNERS`
