@@ -18,15 +18,15 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/data/sqlutil"
 	"github.com/grafana/sqlds/v4"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
-	e6grpc "github.com/e6data/e6-grafana-datasource/pkg/e6/grpc"
-	"github.com/e6data/e6-grafana-datasource/pkg/e6sql"
-	"github.com/e6data/e6-grafana-datasource/pkg/models"
-	"github.com/e6data/e6-grafana-datasource/pkg/security"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
+	e6grpc "github.com/e6data/e6data-grafana-datasource/pkg/e6/grpc"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6sql"
+	"github.com/e6data/e6data-grafana-datasource/pkg/models"
+	"github.com/e6data/e6data-grafana-datasource/pkg/security"
 )
 
 // pluginID must match src/plugin.json "id" and the executable's Manage id.
-const pluginID = "e6data-e6data-datasource"
+const pluginID = "e6data-queryengine-datasource"
 
 // e6Driver implements sqlds.Driver + sqlds.Completable for e6data.
 type e6Driver struct {

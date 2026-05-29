@@ -9,9 +9,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/engine"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/vector"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/vector"
 )
 
 // e2eServer is a minimal real gRPC QueryEngineService used to prove the full

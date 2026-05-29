@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 )
 
 // TestLive runs against a real e6data cluster when E6_HOST + E6_TOKEN are set in

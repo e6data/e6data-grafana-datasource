@@ -4,7 +4,7 @@ Tracks readiness for submission to the Grafana plugin catalog.
 
 ## Plugin metadata & packaging
 - [x] `plugin.json` with `type: datasource`, `backend: true`, `executable: gpx_e6data`
-- [x] Unique id `e6data-e6data-datasource` (org-name-type) — **confirm org slug with Grafana**
+- [x] Unique id `e6data-queryengine-datasource` (org-name-type) — **confirm org slug with Grafana**
 - [x] `grafanaDependency` set (`>=10.4.0`)
 - [x] Logos and screenshots referenced (`src/img/`) — **screenshots to be captured**
 - [x] Version/updated stamped at release time

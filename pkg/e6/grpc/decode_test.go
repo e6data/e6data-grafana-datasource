@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/vector"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/vector"
 )
 
 func metaBlob(rowCount int64, fields [][4]string) []byte {

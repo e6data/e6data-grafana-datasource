@@ -1,7 +1,7 @@
 syntax = "proto3";
 option java_multiple_files = true;
 option java_package = "io.e6x.engine.grpc";
-option go_package = "github.com/e6data/e6-grafana-datasource/pkg/protocol/engine;engine";
+option go_package = "github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine;engine";
 
 // REQUESTS AND RESPONSES //
 

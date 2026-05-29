@@ -14,7 +14,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 )
 
 // ErrNotImplemented is returned by every method until the Trino transport is built.

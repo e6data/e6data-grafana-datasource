@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/e6data/e6-grafana-datasource/security/advisories/new
+    url: https://github.com/e6data/e6data-grafana-datasource/security/advisories/new
     about: Report security issues privately — do not open a public issue.
   - name: e6data documentation
     url: https://docs.e6data.com

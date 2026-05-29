@@ -5269,8 +5269,8 @@ const file_e6x_engine_proto_rawDesc = "" +
 	"\x12orderByOnDataFrame\x12\x1a.OrderByOnDataFrameRequest\x1a\x1b.OrderByOnDataFrameResponse\x12G\n" +
 	"\x10limitOnDataFrame\x12\x18.LimitOnDataFrameRequest\x1a\x19.LimitOnDataFrameResponse\x12G\n" +
 	"\x10executeDataFrame\x12\x18.ExecuteDataFrameRequest\x1a\x19.ExecuteDataFrameResponse\x12D\n" +
-	"\x0fdropUserContext\x12\x17.DropUserContextRequest\x1a\x18.DropUserContextResponseBZ\n" +
-	"\x12io.e6x.engine.grpcP\x01ZBgithub.com/e6data/e6-grafana-datasource/pkg/protocol/engine;engineb\x06proto3"
+	"\x0fdropUserContext\x12\x17.DropUserContextRequest\x1a\x18.DropUserContextResponseB^\n" +
+	"\x12io.e6x.engine.grpcP\x01ZFgithub.com/e6data/e6data-grafana-datasource/pkg/protocol/engine;engineb\x06proto3"
 
 var (
 	file_e6x_engine_proto_rawDescOnce sync.Once

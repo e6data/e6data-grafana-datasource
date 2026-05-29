@@ -1,5 +1,5 @@
 {
-  "name": "e6data-e6data-datasource",
+  "name": "e6data-queryengine-datasource",
   "version": "0.1.0",
   "description": "Grafana data source plugin for the e6data distributed SQL engine",
   "license": "Apache-2.0",

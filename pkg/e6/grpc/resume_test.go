@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/cluster"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/engine"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/cluster"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
 )
 
 // fakeCluster implements cluster.ClusterServiceClient for resume tests.

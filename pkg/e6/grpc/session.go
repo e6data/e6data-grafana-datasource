@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/engine"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
 )
 
 // session owns the authenticated e6data session id and the current blue/green

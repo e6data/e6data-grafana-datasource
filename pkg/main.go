@@ -9,11 +9,11 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/backend/datasource"
 	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/plugin"
+	"github.com/e6data/e6data-grafana-datasource/pkg/plugin"
 )
 
 // pluginID must match src/plugin.json's "id".
-const pluginID = "e6data-e6data-datasource"
+const pluginID = "e6data-queryengine-datasource"
 
 func main() {
 	if err := datasource.Manage(pluginID, plugin.NewDatasource, datasource.ManageOpts{}); err != nil {

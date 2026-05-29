@@ -66,7 +66,7 @@ first-party SQL datasources use. The remaining items are largely external
   upstream commit `86f94a9…`; `buf lint`/`buf breaking` available. (Still
   recommended long-term: a first-party `e6-engine-api` module — ADR-0001.)
 - [ ] **Branding / plugin id.** Confirm the org slug and final id
-  (`e6data-e6data-datasource` is a placeholder) and logo/trademark usage with
+  (`e6data-queryengine-datasource` is a placeholder) and logo/trademark usage with
   Grafana. Update `src/plugin.json`, `pkg/main.go`, `docker-compose.yaml`,
   provisioning, and the e2e spec if the id changes.
 - [ ] **Screenshots.** `plugin.json` `screenshots` is currently empty (so the
@@ -84,8 +84,8 @@ first-party SQL datasources use. The remaining items are largely external
 
 ## 3. Prerequisites — CI / org setup
 
-- [ ] **`git init`** — the working directory is not yet a git repo. Initialize,
-  set the remote, and push.
+- [x] **`git init` + first commit** done (branch `main`, commit `9838f7e`).
+  Still TODO: set the GitHub remote + push (needs the repo URL).
 - [ ] **GitHub secrets:** `GRAFANA_ACCESS_POLICY_TOKEN` (signing, `release.yml`)
   and optional `SNYK_TOKEN` (`security.yml`).
 - [ ] **CODEOWNERS teams** referenced in `.github/CODEOWNERS`
@@ -104,8 +104,8 @@ first-party SQL datasources use. The remaining items are largely external
   them).
 - [ ] Add a scheduled **contract test** CI job that runs the suite against a real
   e6data trial cluster to catch wire-contract drift.
-- [ ] Frontend coverage gate (80%) is wired in CI but unverified locally (toolchain
-  not run here).
+- [x] Frontend coverage now **~89% lines** (18 tests across 6 suites), clears the
+  80% CI gate.
 
 ---
 

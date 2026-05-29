@@ -7,7 +7,7 @@ test('config editor renders and saves a healthy datasource', async ({
   createDataSourceConfigPage,
   page,
 }) => {
-  const configPage = await createDataSourceConfigPage({ type: 'e6data-e6data-datasource' });
+  const configPage = await createDataSourceConfigPage({ type: 'e6data-queryengine-datasource' });
 
   await page.getByPlaceholder('engine.e6data.com').fill('mocke6');
   await page.getByPlaceholder('you@e6data.com').fill('dev@e6data.com');

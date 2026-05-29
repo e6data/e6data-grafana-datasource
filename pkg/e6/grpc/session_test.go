@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/grpc/metadata"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/engine"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
 )
 
 func strategyOf(ctx context.Context) string {

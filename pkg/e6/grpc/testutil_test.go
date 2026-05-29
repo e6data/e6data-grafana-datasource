@@ -6,7 +6,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/engine"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
 )
 
 // fakeEngine implements engine.QueryEngineServiceClient for tests. It embeds the

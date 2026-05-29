@@ -10,8 +10,8 @@ import (
 
 	"github.com/grafana/grafana-plugin-sdk-go/backend"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
-	"github.com/e6data/e6-grafana-datasource/pkg/models"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/models"
 )
 
 // fakeMeta implements e6.E6Client for Completable/route tests.

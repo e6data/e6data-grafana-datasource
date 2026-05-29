@@ -25,8 +25,8 @@ encrypted on the Grafana server and never reaches the browser.
 4. Leave TLS enabled (recommended) and optionally provide a custom CA bundle.
 5. Click **Save & test**.
 
-See the [configuration guide](https://github.com/e6data/e6-grafana-datasource/blob/main/docs/configuration.md)
-and [security guide](https://github.com/e6data/e6-grafana-datasource/blob/main/docs/security.md)
+See the [configuration guide](https://github.com/e6data/e6data-grafana-datasource/blob/main/docs/configuration.md)
+and [security guide](https://github.com/e6data/e6data-grafana-datasource/blob/main/docs/security.md)
 for details.
 
 ## Example query

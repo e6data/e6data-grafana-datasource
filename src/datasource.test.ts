@@ -14,7 +14,7 @@ function makeDS(): DataSource {
   return new DataSource({
     id: 1,
     uid: 'e6',
-    type: 'e6data-e6data-datasource',
+    type: 'e6data-queryengine-datasource',
     name: 'e6data',
     jsonData: {},
     meta: {} as any,

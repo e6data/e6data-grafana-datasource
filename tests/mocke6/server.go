@@ -19,8 +19,8 @@ import (
 
 	"google.golang.org/grpc"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/engine"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/vector"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/vector"
 )
 
 type server struct {

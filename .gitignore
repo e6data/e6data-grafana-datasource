@@ -12,7 +12,7 @@ node_modules/
 /test-results/
 
 # Build artifacts
-/e6data-e6data-datasource/
+/e6data-queryengine-datasource/
 *.zip
 *.zip.sha1
 

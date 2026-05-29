@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 )
 
 func TestStubReturnsNotImplemented(t *testing.T) {

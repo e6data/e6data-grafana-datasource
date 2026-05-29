@@ -1,5 +1,5 @@
 syntax = "proto3";
-option go_package = "github.com/e6data/e6-grafana-datasource/pkg/protocol/cluster;cluster";
+option go_package = "github.com/e6data/e6data-grafana-datasource/pkg/protocol/cluster;cluster";
 option java_multiple_files = true;
 
 

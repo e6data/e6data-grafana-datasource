@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/vector"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/vector"
 )
 
 // parseResultMetadata decodes the GetResultMetadataResponse.resultMetaData blob.

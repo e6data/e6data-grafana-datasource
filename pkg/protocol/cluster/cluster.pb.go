@@ -332,7 +332,7 @@ const file_cluster_proto_rawDesc = "" +
 	"\x0eClusterService\x12)\n" +
 	"\x06resume\x12\x0e.ResumeRequest\x1a\x0f.ResumeResponse\x12,\n" +
 	"\asuspend\x12\x0f.SuspendRequest\x1a\x10.SuspendResponse\x127\n" +
-	"\x06status\x12\x15.ClusterStatusRequest\x1a\x16.ClusterStatusResponseBHP\x01ZDgithub.com/e6data/e6-grafana-datasource/pkg/protocol/cluster;clusterb\x06proto3"
+	"\x06status\x12\x15.ClusterStatusRequest\x1a\x16.ClusterStatusResponseBLP\x01ZHgithub.com/e6data/e6data-grafana-datasource/pkg/protocol/cluster;clusterb\x06proto3"
 
 var (
 	file_cluster_proto_rawDescOnce sync.Once

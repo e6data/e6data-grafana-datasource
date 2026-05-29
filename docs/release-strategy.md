@@ -16,7 +16,7 @@
    - stamps `plugin.json` version/date;
    - signs the plugin (`@grafana/sign-plugin`, token-gated);
    - validates the signed package (`grafana/plugin-actions/plugincheck`);
-   - zips `e6data-e6data-datasource-X.Y.Z.zip` + `.sha1`;
+   - zips `e6data-queryengine-datasource-X.Y.Z.zip` + `.sha1`;
    - creates a GitHub Release with the changelog section and artifacts.
 
 ## Catalog publishing

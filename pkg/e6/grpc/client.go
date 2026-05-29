@@ -14,11 +14,11 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/cluster"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/engine"
-	"github.com/e6data/e6-grafana-datasource/pkg/protocol/vector"
-	"github.com/e6data/e6-grafana-datasource/pkg/security"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/cluster"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
+	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/vector"
+	"github.com/e6data/e6data-grafana-datasource/pkg/security"
 )
 
 // resumeWait bounds how long we wait for a suspended cluster to come back.

@@ -1,7 +1,7 @@
 # e6data data source for Grafana
 
-[![CI](https://github.com/e6data/e6-grafana-datasource/actions/workflows/ci.yml/badge.svg)](https://github.com/e6data/e6-grafana-datasource/actions/workflows/ci.yml)
-[![Security](https://github.com/e6data/e6-grafana-datasource/actions/workflows/security.yml/badge.svg)](https://github.com/e6data/e6-grafana-datasource/actions/workflows/security.yml)
+[![CI](https://github.com/e6data/e6data-grafana-datasource/actions/workflows/ci.yml/badge.svg)](https://github.com/e6data/e6data-grafana-datasource/actions/workflows/ci.yml)
+[![Security](https://github.com/e6data/e6data-grafana-datasource/actions/workflows/security.yml/badge.svg)](https://github.com/e6data/e6data-grafana-datasource/actions/workflows/security.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 A production-grade **backend** Grafana data source plugin for the

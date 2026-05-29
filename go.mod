@@ -1,4 +1,4 @@
-module github.com/e6data/e6-grafana-datasource
+module github.com/e6data/e6data-grafana-datasource
 
 go 1.26.3
 

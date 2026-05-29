@@ -41,7 +41,7 @@ Click **Save & test** to verify connectivity (authenticate + health check).
 apiVersion: 1
 datasources:
   - name: e6data
-    type: e6data-e6data-datasource
+    type: e6data-queryengine-datasource
     jsonData:
       host: engine.e6data.com
       port: 443

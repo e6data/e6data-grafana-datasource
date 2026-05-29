@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
-	"github.com/e6data/e6-grafana-datasource/pkg/instrument"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/instrument"
 )
 
 // ClientFactory dials a fresh e6.E6Client for a new database/sql connection.

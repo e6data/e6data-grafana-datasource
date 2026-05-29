@@ -3,19 +3,19 @@
 ## From the Grafana catalog (once published)
 
 - **Grafana Cloud**: Administration → Plugins → search "e6data" → Install.
-- **Self-hosted**: `grafana-cli plugins install e6data-e6data-datasource`, then
+- **Self-hosted**: `grafana-cli plugins install e6data-queryengine-datasource`, then
   restart Grafana.
 
 ## From a release zip
 
 ```bash
 grafana-cli --pluginUrl \
-  https://github.com/e6data/e6-grafana-datasource/releases/download/vX.Y.Z/e6data-e6data-datasource-X.Y.Z.zip \
-  plugins install e6data-e6data-datasource
+  https://github.com/e6data/e6data-grafana-datasource/releases/download/vX.Y.Z/e6data-queryengine-datasource-X.Y.Z.zip \
+  plugins install e6data-queryengine-datasource
 ```
 
 Or unzip into the Grafana plugins directory
-(`/var/lib/grafana/plugins/e6data-e6data-datasource`) and restart.
+(`/var/lib/grafana/plugins/e6data-queryengine-datasource`) and restart.
 
 ## Local development build
 
@@ -28,7 +28,7 @@ docker compose up --build        # Grafana + mock engine at http://localhost:300
 Unsigned local builds need:
 
 ```
-GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=e6data-e6data-datasource
+GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=e6data-queryengine-datasource
 ```
 
 (already set in `docker-compose.yaml`).

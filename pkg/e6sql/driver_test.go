@@ -9,7 +9,7 @@ import (
 	"github.com/grafana/grafana-plugin-sdk-go/data"
 	"github.com/grafana/grafana-plugin-sdk-go/data/sqlutil"
 
-	"github.com/e6data/e6-grafana-datasource/pkg/e6"
+	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 )
 
 // --- fakes ---

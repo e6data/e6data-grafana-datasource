@@ -3,7 +3,7 @@ apiVersion: 1
 datasources:
   - name: e6data (mock)
     uid: e6data-mock
-    type: e6data-e6data-datasource
+    type: e6data-queryengine-datasource
     access: proxy
     isDefault: true
     jsonData:
