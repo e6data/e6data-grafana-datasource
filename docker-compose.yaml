@@ -1,10 +1,13 @@
 # Local dev / e2e stack: Grafana + the plugin + the mock e6data engine.
 #
+#   npm ci && npm run build && mage -v build:linux   # build the plugin into ./dist first
 #   docker compose up --build
 #   open http://localhost:3000  (anonymous admin in dev mode)
 #
-# Build the plugin first so ./dist exists:
-#   npm ci && npm run build && mage -v build:linux
+# All of ./provisioning is mounted, so datasources auto-load:
+#   - "e6data (mock)"  -> the in-repo mock engine          (provisioning/datasources/e6data.yaml)
+#   - "e6data (live)"  -> your real cluster, DEFAULT        (provisioning/datasources/local.yaml,
+#                         gitignored) — paste a token there to test against the live cluster.
 
 services:
   mocke6:
