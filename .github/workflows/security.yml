@@ -31,6 +31,12 @@ jobs:
           language: ${{ matrix.language }}
       - uses: github/codeql-action/autobuild@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
       - uses: github/codeql-action/analyze@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
+        # Same as above: don't fail CI on the GHAS-ingest step until Code
+        # Security is enabled on the repo. The CodeQL database is built
+        # and queries are interpreted; the upload to the Security tab is
+        # the only thing that doesn't go through.
+        with:
+          upload: never
 
   gosec:
     name: gosec
@@ -44,6 +50,11 @@ jobs:
         with:
           args: '-no-fail -fmt sarif -out gosec.sarif ./...'
       - uses: github/codeql-action/upload-sarif@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
+        # GitHub Code Scanning ingest requires the Advanced Security feature
+        # to be enabled on the repo. Until ops turns it on, don't fail CI on
+        # the upload — the scan output is still in the job logs and the
+        # SARIF is uploaded as a build artifact below.
+        continue-on-error: true
         with:
           sarif_file: gosec.sarif
 
@@ -88,6 +99,7 @@ jobs:
           # block CI on them (we triage there). Set exit-code: 1 to re-enable.
           exit-code: '0'
       - uses: github/codeql-action/upload-sarif@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
+        continue-on-error: true
         with:
           sarif_file: trivy.sarif
 
