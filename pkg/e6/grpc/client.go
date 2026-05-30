@@ -14,6 +14,8 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
 
+	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
+
 	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/cluster"
 	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
@@ -234,11 +236,32 @@ func (c *Client) Execute(ctx context.Context, req e6.ExecuteRequest) (e6.Rows, e
 	var prep *engine.PrepareStatementResponse
 	prepare := func(sessionID string, s Strategy) error {
 		// Pin to the engineIP returned by authenticate. The session is bound to
-		// that worker; without the plannerip header the cluster may route
-		// prepare to a different worker and report "Invalid session".
+		// that worker; without the plannerip header AND request body field the
+		// cluster may route prepare to a different worker and report
+		// "Invalid session".
+		plannerIP := c.sess.plannerIP()
+		prepReq := &engine.PrepareStatementV2Request{
+			SessionId:   sessionID,
+			Schema:      schema,
+			Catalog:     catalog,
+			QueryString: req.SQL,
+		}
+		if plannerIP != "" {
+			pip := plannerIP
+			prepReq.PlannerIp = &pip
+		}
+		log.DefaultLogger.Info("e6 prepareStatementV2",
+			"cluster", c.cfg.Cluster,
+			"strategy", s,
+			"plannerIPHeader", plannerIP,
+			"plannerIPBody", derefString(prepReq.PlannerIp),
+			"sessionIdLen", len(sessionID),
+			"schema", schema, "catalog", catalog)
 		var perr error
-		prep, perr = c.eng.PrepareStatementV2(outgoingContext(ctx, c.cfg.Cluster, c.sess.plannerIP(), s),
-			&engine.PrepareStatementV2Request{SessionId: sessionID, Schema: schema, Catalog: catalog, QueryString: req.SQL})
+		prep, perr = c.eng.PrepareStatementV2(outgoingContext(ctx, c.cfg.Cluster, plannerIP, s), prepReq)
+		if perr != nil {
+			log.DefaultLogger.Warn("e6 prepareStatementV2 failed", "err", perr)
+		}
 		return perr
 	}
 	if perr := prepare(sid, strat); perr != nil {

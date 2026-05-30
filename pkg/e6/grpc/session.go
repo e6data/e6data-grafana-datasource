@@ -7,6 +7,7 @@ import (
 
 	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
+	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 )
 
 // session owns the authenticated e6data session id and the current blue/green
@@ -72,6 +73,7 @@ func (s *session) authLocked(ctx context.Context) (string, Strategy, error) {
 		}
 	}
 	if err != nil {
+		log.DefaultLogger.Warn("e6 authenticate failed", "cluster", s.cluster, "user", s.username, "strategy", strat, "err", err)
 		return "", strat, e6.Classify(err)
 	}
 	s.id = resp.SessionId
@@ -82,10 +84,23 @@ func (s *session) authLocked(ctx context.Context) (string, Strategy, error) {
 	if resp.EngineIP != nil {
 		s.engineIP = *resp.EngineIP
 	}
+	log.DefaultLogger.Info("e6 authenticate ok",
+		"cluster", s.cluster, "user", s.username,
+		"strategy", s.strategy,
+		"sessionIdLen", len(s.id),
+		"engineIP", s.engineIP,
+		"newStrategy", derefString(resp.NewStrategy))
 	if s.id == "" {
 		return "", s.strategy, e6.Classify(errEmptySession)
 	}
 	return s.id, s.strategy, nil
+}
+
+func derefString(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
 }
 
 func (s *session) tryAuth(ctx context.Context, strat Strategy) (*engine.AuthenticateResponse, error) {
