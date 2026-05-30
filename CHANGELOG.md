@@ -39,3 +39,15 @@ from [Conventional Commits](https://www.conventionalcommits.org/).
   `ClusterService.resume` and waits for the cluster to become ready, then retries —
   so idle (auto-suspended) clusters work transparently. Validated against a live
   cluster, along with metadata discovery and INTEGER/STRING/DATE/DOUBLE + NULL decode.
+- **Branding finalized**: plugin id `e6data-queryengine-datasource` (org `e6data`),
+  real logo at `src/img/logo.png`, author/website e6data. Go module path and doc
+  links aligned to `github.com/e6data/e6data-grafana-datasource`.
+- **Repo published** to `github.com/e6data/e6data-grafana-datasource` (`main`);
+  Dependabot active.
+- **GitHub Actions pinned by commit SHA** across all workflows (Dependabot still
+  bumps them via the version comment).
+- **Docker live-test stack**: `docker-compose.yaml` documents the live flow and a
+  gitignored `provisioning/datasources/local.yaml` ("e6data (live)") is the
+  default datasource for local runs when present.
+- **Frontend test coverage** raised to ~89% lines (18 tests, 6 suites), clearing
+  the 80% CI gate.
