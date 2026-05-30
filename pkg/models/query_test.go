@@ -43,7 +43,7 @@ func TestParseQueryRejectsUnknownFormat(t *testing.T) {
 }
 
 func TestParseQueryAcceptsTimeSeries(t *testing.T) {
-	m, err := ParseQuery(mkQuery("A", `{"rawSql":"select t, v","format":"time_series"}`))
+	m, err := ParseQuery(mkQuery("A", `{"rawSql":"select t, v","format":"timeseries"}`))
 	if err != nil {
 		t.Fatal(err)
 	}

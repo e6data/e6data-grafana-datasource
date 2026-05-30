@@ -1,7 +1,7 @@
 import { DataSourceJsonData } from '@grafana/data';
 import { DataQuery } from '@grafana/schema';
 
-export type E6QueryFormat = 'table' | 'time_series' | 'logs';
+export type E6QueryFormat = 'table' | 'timeseries' | 'logs';
 
 export interface E6Query extends DataQuery {
   rawSql: string;

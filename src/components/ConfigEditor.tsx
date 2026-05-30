@@ -191,7 +191,7 @@ export function ConfigEditor(props: Props) {
             width={INPUT_WIDTH}
             options={[
               { label: 'Table', value: 'table' },
-              { label: 'Time series', value: 'time_series' },
+              { label: 'Time series', value: 'timeseries' },
             ]}
             value={jsonData.defaultQueryFormat ?? 'table'}
             onChange={(v) => onOptionsChange({ ...options, jsonData: { ...jsonData, defaultQueryFormat: v.value as E6QueryFormat } })}

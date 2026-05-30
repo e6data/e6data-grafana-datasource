@@ -10,7 +10,7 @@ type Props = QueryEditorProps<DataSource, E6Query, E6DataSourceOptions>;
 
 const formatOptions: Array<SelectableValue<E6QueryFormat>> = [
   { label: 'Table', value: 'table' },
-  { label: 'Time series', value: 'time_series' },
+  { label: 'Time series', value: 'timeseries' },
   { label: 'Logs', value: 'logs' },
 ];
 
