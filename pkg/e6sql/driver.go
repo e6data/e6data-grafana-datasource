@@ -16,9 +16,28 @@ import (
 	"sync"
 	"time"
 
+	"github.com/grafana/grafana-plugin-sdk-go/backend"
+
 	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 	"github.com/e6data/e6data-grafana-datasource/pkg/instrument"
 )
+
+// tagDownstream wraps an *e6.Error so sqlds's ClassifyError (which calls
+// backend.IsDownstreamError) routes it to ErrorSourceDownstream. That makes
+// Grafana's panel use the actual error text (the e6.Error's actionable
+// UserMessage) instead of the generic "An error occurred within the plugin"
+// toast it shows for plugin-source errors. Non-classified errors are returned
+// unchanged.
+func tagDownstream(err error) error {
+	if err == nil {
+		return nil
+	}
+	var classified *e6.Error
+	if errors.As(err, &classified) && classified.IsDownstream() {
+		return backend.DownstreamError(err)
+	}
+	return err
+}
 
 // ClientFactory dials a fresh e6.E6Client for a new database/sql connection.
 type ClientFactory func(ctx context.Context) (e6.E6Client, error)
@@ -85,7 +104,7 @@ func (c *conn) QueryContext(ctx context.Context, query string, args []driver.Nam
 	if err != nil {
 		instrument.Default.ActiveQueries.Dec()
 		instrument.Default.ObserveQuery(instrument.OutcomeError, time.Since(start).Seconds(), -1)
-		return nil, err
+		return nil, tagDownstream(err)
 	}
 	return newRows(r, start), nil
 }
@@ -143,13 +162,13 @@ func (r *rows) Close() error {
 func (r *rows) Next(dest []driver.Value) error {
 	if !r.inner.Next() {
 		if err := r.inner.Err(); err != nil {
-			return err
+			return tagDownstream(err)
 		}
 		return io.EOF
 	}
 	vals, err := r.inner.Scan()
 	if err != nil {
-		return err
+		return tagDownstream(err)
 	}
 	for i := range dest {
 		if i < len(vals) {

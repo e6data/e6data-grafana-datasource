@@ -48,6 +48,9 @@ func (c *fakeClient) Tables(context.Context, string, string) ([]string, error) {
 func (c *fakeClient) Columns(context.Context, string, string, string) ([]e6.Column, error) {
 	return nil, nil
 }
+func (c *fakeClient) ClusterStatus(context.Context) (e6.ClusterState, error) {
+	return e6.ClusterState{Status: "active", Ready: true}, nil
+}
 func (c *fakeClient) Close() error { return nil }
 
 func TestQueryThroughDatabaseSQL(t *testing.T) {
