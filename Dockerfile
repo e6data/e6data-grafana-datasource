@@ -12,7 +12,7 @@ FROM node:20-bullseye AS frontend
 WORKDIR /src
 # Install deps in a separate layer for caching.
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund --silent
+RUN npm ci --no-audit --no-fund
 # Bring in the files the build actually reads.
 COPY README.md CHANGELOG.md LICENSE ./
 COPY .config ./.config
