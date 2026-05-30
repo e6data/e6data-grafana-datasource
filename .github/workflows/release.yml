@@ -11,7 +11,7 @@ permissions:
 jobs:
   release:
     name: Build, sign, package, publish
-    runs-on: ubuntu-latest
+    runs-on: runs-on=${{ github.run_id }}/runner=4cpu-linux-x64
     env:
       # Community/commercial signing token issued in the Grafana Cloud account.
       GRAFANA_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}

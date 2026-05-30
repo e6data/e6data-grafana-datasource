@@ -11,7 +11,7 @@ permissions:
 jobs:
   e2e:
     name: Playwright against Grafana + mock e6data engine
-    runs-on: ubuntu-latest
+    runs-on: runs-on=${{ github.run_id }}/runner=4cpu-linux-x64
     strategy:
       fail-fast: false
       matrix:
