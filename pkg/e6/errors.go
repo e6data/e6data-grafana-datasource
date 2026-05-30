@@ -113,6 +113,16 @@ func Classify(err error) *Error {
 
 func classifyGRPC(st *status.Status, cause error) *Error {
 	msg := st.Message()
+	// The engine sometimes returns auth failures as code=Internal with the
+	// "Access denied" / "Invalid session" text in the message (e.g. when a
+	// cached session ID outlives a cluster resume). Detect those by content so
+	// the caller's auth-retry path can invalidate the session and re-auth.
+	lower := strings.ToLower(msg)
+	if strings.Contains(lower, "invalid session") ||
+		strings.Contains(lower, "access denied") ||
+		strings.Contains(lower, "unauthenticated") {
+		return newError(CategoryAuth, "access denied", cause)
+	}
 	switch st.Code() {
 	case codes.Unauthenticated:
 		return newError(CategoryAuth, "unauthenticated", cause)

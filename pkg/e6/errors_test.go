@@ -40,6 +40,23 @@ func TestClassifyContext(t *testing.T) {
 	}
 }
 
+func TestClassifyGRPCAuthByMessage(t *testing.T) {
+	// The engine returns invalid-session as Internal+text, not Unauthenticated.
+	// Without message inspection, the caller's auth-retry path would never fire
+	// and a stale session ID would wedge every subsequent query.
+	cases := []string{
+		"Access denied. Invalid session user@example.com",
+		"unauthenticated",
+		":\nAccess denied. Invalid session yash.raj@e6data.com",
+	}
+	for _, msg := range cases {
+		got := Classify(status.Error(codes.Internal, msg))
+		if got.Category != CategoryAuth {
+			t.Fatalf("Internal/%q => %v, want CategoryAuth", msg, got.Category)
+		}
+	}
+}
+
 func TestClassifyHeuristics(t *testing.T) {
 	if Classify(errors.New("access denied for user")).Category != CategoryAuth {
 		t.Fatal("expected auth")
