@@ -76,7 +76,12 @@ jobs:
         with: { go-version: '1.26', cache: true }
       - run: npm ci && npm run build
       - run: go install github.com/magefile/mage@latest && mage -v buildAll
-      - name: Validate plugin
-        # grafana/plugin-actions/plugincheck was removed upstream; call the
-        # underlying CLI directly. Targets the built dist/ directory.
-        run: npx -y @grafana/plugin-validator@latest dist/
+      - name: Package and validate plugin
+        # @grafana/plugin-validator expects a zip archive, not the raw dist/
+        # tree. Mirror the release workflow's packaging shape (dist -> <id>.zip)
+        # so the validator sees the same artifact reviewers will install.
+        run: |
+          id=$(jq -r .id dist/plugin.json)
+          mv dist "$id"
+          zip -r "${id}.zip" "$id"
+          npx -y @grafana/plugin-validator@latest "${id}.zip"
