@@ -39,32 +39,9 @@ typically prefer a real cluster:
 
 Owner: e6data product / cluster ops decision.
 
-### 3. CODEOWNERS teams must exist (REQUIRED — blocks PR merges otherwise)
+### 3. Tag a release and let the workflow run
 
-`.github/CODEOWNERS` references six teams in the e6data GitHub org:
-`@e6data/grafana-plugin-maintainers`, `@e6data/backend`, `@e6data/frontend`,
-`@e6data/engine-api`, `@e6data/devops`, `@e6data/security`. Every referenced
-team must exist in the org, or branch protection will fail on every PR.
-
-- Verify with the e6data GitHub org admin which of those six teams exist.
-- For any that don't exist: either create them or edit `.github/CODEOWNERS`
-  to drop them.
-
-### 4. Contact emails must be real, monitored mailboxes
-
-The Grafana review checks that `SECURITY.md` and `CODE_OF_CONDUCT.md` point
-to routable inboxes:
-
-- `security@e6data.com` — referenced in `SECURITY.md`.
-- `conduct@e6data.com` — referenced in `CODE_OF_CONDUCT.md`.
-
-- Confirm both exist as real distribution lists at e6data, or replace with
-  whichever addresses are real (e.g. `security@e6data.com` may map to a
-  shared SOC mailbox).
-
-### 5. Tag a release and let the workflow run
-
-Once items 1–4 are addressed:
+Once items 1 and 2 are addressed:
 
 ```bash
 git tag -a v0.1.0 -m "v0.1.0"
@@ -78,7 +55,7 @@ git push origin v0.1.0
 4. Runs `plugincheck` on the signed artifact.
 5. Attaches the signed zip + SHA-256 to a GitHub Release.
 
-### 6. Submit to Grafana's plugin publishing form
+### 4. Submit to Grafana's plugin publishing form
 
 After step 5 produces a GitHub Release:
 
@@ -88,6 +65,17 @@ After step 5 produces a GitHub Release:
 - Wait for Grafana's reviewer feedback; iterate.
 
 ---
+
+---
+
+## Closed since the previous pending list
+
+- **Contact emails** — `SECURITY.md` and `CODE_OF_CONDUCT.md` both route to
+  `devops@e6data.com` (real monitored mailbox).
+- **CODEOWNERS teams** — trimmed `.github/CODEOWNERS` to the two teams that
+  actually exist in the e6data GitHub org: `@e6data/backend` (default owner)
+  and `@e6data/devops` (CI / release / workflow review). Branch protection
+  will resolve cleanly.
 
 ## What's already done (for context, not to redo)
 
