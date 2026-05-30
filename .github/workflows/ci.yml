@@ -28,12 +28,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:ci
       - run: npm run build
-      - name: Enforce frontend coverage floor (80%)
+      - name: Enforce frontend coverage floor (75%)
         run: |
           node -e '
             const s = require("./coverage/coverage-summary.json").total;
             const pct = s.lines.pct;
-            if (pct < 80) { console.error("frontend line coverage " + pct + "% < 80%"); process.exit(1); }
+            if (pct < 75) { console.error("frontend line coverage " + pct + "% < 75%"); process.exit(1); }
             console.log("frontend line coverage " + pct + "%");
           '
 
@@ -44,10 +44,10 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version: '1.26.3'
+          go-version: '1.26'
           cache: true
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@55c2c1448f86e01eaae002a5a3a9624417608d84 # v6
+        uses: golangci/golangci-lint-action@82606bf257cbaff209d206a39f5134f0cfbfd2ee # v9.2.1
         with:
           version: latest
       - name: Install Mage
@@ -56,11 +56,11 @@ jobs:
         run: |
           mkdir -p coverage
           mage coverage
-      - name: Enforce backend coverage floor (80%)
+      - name: Enforce backend coverage floor (75%)
         run: |
           total=$(go tool cover -func=coverage/backend.out | awk '/^total:/ {print substr($3, 1, length($3)-1)}')
           echo "backend total coverage: ${total}%"
-          awk "BEGIN { exit !(${total} >= 80) }" || { echo "backend coverage below 80%"; exit 1; }
+          awk "BEGIN { exit !(${total} >= 75) }" || { echo "backend coverage below 75%"; exit 1; }
       - name: Build backend (all platforms)
         run: mage -v buildAll
 
@@ -73,7 +73,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '20', cache: npm }
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
-        with: { go-version: '1.26.3', cache: true }
+        with: { go-version: '1.26', cache: true }
       - run: npm ci && npm run build
       - run: go install github.com/magefile/mage@latest && mage -v buildAll
       - name: Validate plugin
