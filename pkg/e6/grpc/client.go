@@ -235,30 +235,25 @@ func (c *Client) Execute(ctx context.Context, req e6.ExecuteRequest) (e6.Rows, e
 
 	var prep *engine.PrepareStatementResponse
 	prepare := func(sessionID string, s Strategy) error {
-		// Pin to the engineIP returned by authenticate. The session is bound to
-		// that worker; without the plannerip header AND request body field the
-		// cluster may route prepare to a different worker and report
-		// "Invalid session".
-		plannerIP := c.sess.plannerIP()
+		// Match the reference Python connector: send no plannerip header and no
+		// PlannerIp body field on the *first* RPC after authenticate. The engine
+		// picks a planner and returns its engineIP in the response, which the
+		// follow-up Execute/GetResultMetadata/GetNextResultBatch calls use as
+		// their plannerip. Passing the auth-response engineIP here makes the
+		// engine reject the call with "Application error processing RPC".
 		prepReq := &engine.PrepareStatementV2Request{
 			SessionId:   sessionID,
 			Schema:      schema,
 			Catalog:     catalog,
 			QueryString: req.SQL,
 		}
-		if plannerIP != "" {
-			pip := plannerIP
-			prepReq.PlannerIp = &pip
-		}
 		log.DefaultLogger.Info("e6 prepareStatementV2",
 			"cluster", c.cfg.Cluster,
 			"strategy", s,
-			"plannerIPHeader", plannerIP,
-			"plannerIPBody", derefString(prepReq.PlannerIp),
 			"sessionIdLen", len(sessionID),
 			"schema", schema, "catalog", catalog)
 		var perr error
-		prep, perr = c.eng.PrepareStatementV2(outgoingContext(ctx, c.cfg.Cluster, plannerIP, s), prepReq)
+		prep, perr = c.eng.PrepareStatementV2(outgoingContext(ctx, c.cfg.Cluster, "", s), prepReq)
 		if perr != nil {
 			log.DefaultLogger.Warn("e6 prepareStatementV2 failed", "err", perr)
 		}
