@@ -233,8 +233,11 @@ func (c *Client) Execute(ctx context.Context, req e6.ExecuteRequest) (e6.Rows, e
 
 	var prep *engine.PrepareStatementResponse
 	prepare := func(sessionID string, s Strategy) error {
+		// Pin to the engineIP returned by authenticate. The session is bound to
+		// that worker; without the plannerip header the cluster may route
+		// prepare to a different worker and report "Invalid session".
 		var perr error
-		prep, perr = c.eng.PrepareStatementV2(outgoingContext(ctx, c.cfg.Cluster, "", s),
+		prep, perr = c.eng.PrepareStatementV2(outgoingContext(ctx, c.cfg.Cluster, c.sess.plannerIP(), s),
 			&engine.PrepareStatementV2Request{SessionId: sessionID, Schema: schema, Catalog: catalog, QueryString: req.SQL})
 		return perr
 	}

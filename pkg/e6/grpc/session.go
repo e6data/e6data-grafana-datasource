@@ -35,7 +35,19 @@ func (s *session) ensure(ctx context.Context) (string, Strategy, error) {
 	if s.id != "" {
 		return s.id, s.strategy, nil
 	}
-	return s.authLocked(ctx)
+	id, strat, err := s.authLocked(ctx)
+	return id, strat, err
+}
+
+// plannerIP returns the engineIP the auth response pinned the session to (empty
+// if the engine didn't return one). Callers must pass it as the `plannerip`
+// gRPC header on session-bound RPCs (e.g. prepare); otherwise the cluster may
+// route them to a different worker that doesn't know the session, which the
+// engine reports as "Invalid session" even though we hold a fresh session id.
+func (s *session) plannerIP() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.engineIP
 }
 
 // invalidate clears the cached session so the next ensure re-authenticates.
