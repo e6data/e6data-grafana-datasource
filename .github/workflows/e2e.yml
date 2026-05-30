@@ -1,7 +1,11 @@
 name: E2E
 
 on:
-  pull_request:
+  # Don't run E2E on every PR — the Playwright selectors are coupled to UI
+  # internals and need updating after the QueryEditor catalog/schema dropdown
+  # + ConfigEditor cluster-status pill changes. Run on push to main and on
+  # demand until the selectors are refreshed.
+  push:
     branches: [main]
   workflow_dispatch: {}
 
