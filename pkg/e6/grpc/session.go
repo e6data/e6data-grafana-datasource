@@ -2,7 +2,6 @@ package grpc
 
 import (
 	"context"
-	"strings"
 	"sync"
 
 	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
@@ -19,10 +18,10 @@ type session struct {
 	username string
 	token    string
 
-	mu        sync.Mutex
-	id        string
-	strategy  Strategy
-	engineIP  string // planner IP returned at auth, if any
+	mu       sync.Mutex
+	id       string
+	strategy Strategy
+	engineIP string // planner IP returned at auth, if any
 }
 
 func newSession(eng engine.QueryEngineServiceClient, cluster, username, token string) *session {
@@ -38,17 +37,6 @@ func (s *session) ensure(ctx context.Context) (string, Strategy, error) {
 	}
 	id, strat, err := s.authLocked(ctx)
 	return id, strat, err
-}
-
-// plannerIP returns the engineIP the auth response pinned the session to (empty
-// if the engine didn't return one). Callers must pass it as the `plannerip`
-// gRPC header on session-bound RPCs (e.g. prepare); otherwise the cluster may
-// route them to a different worker that doesn't know the session, which the
-// engine reports as "Invalid session" even though we hold a fresh session id.
-func (s *session) plannerIP() string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.engineIP
 }
 
 // invalidate clears the cached session so the next ensure re-authenticates.
@@ -106,16 +94,4 @@ func derefString(p *string) string {
 func (s *session) tryAuth(ctx context.Context, strat Strategy) (*engine.AuthenticateResponse, error) {
 	mdCtx := outgoingContext(ctx, s.cluster, "", strat)
 	return s.eng.Authenticate(mdCtx, &engine.AuthenticateRequest{User: s.username, Password: s.token})
-}
-
-// isStrategyMismatch detects the blue/green wrong-side signal. The reference
-// connector surfaces it as HTTP 456; over gRPC it arrives as an error whose
-// message references the strategy. This is intentionally a heuristic and is
-// covered by session tests.
-func isStrategyMismatch(err error) bool {
-	if err == nil {
-		return false
-	}
-	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "456") || strings.Contains(msg, "strategy")
 }

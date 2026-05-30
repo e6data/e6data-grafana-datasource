@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
   security-events: write
+  # codeql-action and trivy SARIF upload both call workflow-runs#get to attach
+  # the run reference to alerts/telemetry. Without actions:read they error
+  # "Resource not accessible by integration" and fail the whole step.
+  actions: read
 
 jobs:
   codeql:
@@ -76,6 +80,10 @@ jobs:
           severity: HIGH,CRITICAL
           format: sarif
           output: trivy.sarif
+          # .config/Dockerfile is a Handlebars template from @grafana/create-plugin
+          # (literal `{{#if ...}}`), so the misconfig parser chokes on it.
+          # node_modules/ is huge and out of our control.
+          skip-dirs: .config,node_modules
           # Findings are surfaced in the Security tab via SARIF upload; don't
           # block CI on them (we triage there). Set exit-code: 1 to re-enable.
           exit-code: '0'

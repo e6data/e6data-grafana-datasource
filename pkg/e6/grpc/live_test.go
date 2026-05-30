@@ -43,8 +43,7 @@ func TestLive(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dial: %v", err)
 	}
-	defer client.Close()
-
+	defer func() { _ = client.Close() }()
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
 
@@ -88,7 +87,7 @@ func runQuery(ctx context.Context, t *testing.T, client e6.E6Client, sql string)
 		t.Logf("query %q: execute error: %v", sql, err)
 		return
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	sch := rows.Schema()
 	cols := make([]string, len(sch.Columns))
 	for i, c := range sch.Columns {

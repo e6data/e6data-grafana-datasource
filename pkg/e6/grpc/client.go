@@ -120,7 +120,7 @@ func (c *Client) resume(ctx context.Context) error {
 		return errors.New("cluster client unavailable")
 	}
 	req := &cluster.ResumeRequest{User: c.cfg.Username, Password: c.cfg.Token}
-	var resumeErr error = errors.New("resume not attempted")
+	resumeErr := errors.New("resume not attempted")
 	for _, s := range []Strategy{StrategyBlue, StrategyGreen} {
 		if _, err := c.cluster.Resume(outgoingContext(ctx, c.cfg.Cluster, "", s), req); err == nil {
 			resumeErr = nil
@@ -484,7 +484,7 @@ type rows struct {
 	err       error
 }
 
-func (r *rows) QueryID() string        { return r.queryID }
+func (r *rows) QueryID() string         { return r.queryID }
 func (r *rows) Schema() e6.ResultSchema { return r.schema }
 
 func (r *rows) Next() bool {
