@@ -3,6 +3,7 @@ package e6
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"google.golang.org/grpc/codes"
@@ -28,6 +29,21 @@ func TestClassifyGRPCCodes(t *testing.T) {
 		if got.Category != c.want {
 			t.Fatalf("code %v => %v, want %v", c.code, got.Category, c.want)
 		}
+	}
+}
+
+func TestClassifyClusterSuspended(t *testing.T) {
+	// e6data returns suspended-cluster as Unavailable+"cluster is suspended".
+	// We route that to CategoryClusterSuspended so the panel shows an
+	// actionable message ("wake it from the e6data console") rather than the
+	// generic "Could not reach the engine".
+	err := status.Error(codes.Unavailable, "status: 503, cluster is suspended")
+	got := Classify(err)
+	if got.Category != CategoryClusterSuspended {
+		t.Fatalf("suspended => %v, want CategoryClusterSuspended", got.Category)
+	}
+	if msg := got.Error(); !strings.Contains(strings.ToLower(msg), "suspended") {
+		t.Fatalf("Error() should surface the suspended cluster hint, got %q", msg)
 	}
 }
 

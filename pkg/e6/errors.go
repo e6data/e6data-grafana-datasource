@@ -16,15 +16,16 @@ import (
 type Category string
 
 const (
-	CategoryAuth       Category = "authentication"
-	CategoryAuthz      Category = "authorization"
-	CategoryValidation Category = "validation"
-	CategoryQuery      Category = "query"
-	CategoryNetwork    Category = "network"
-	CategoryTimeout    Category = "timeout"
-	CategoryRateLimit  Category = "rate_limit"
-	CategoryEngine     Category = "engine"
-	CategoryInternal   Category = "internal"
+	CategoryAuth             Category = "authentication"
+	CategoryAuthz            Category = "authorization"
+	CategoryValidation       Category = "validation"
+	CategoryQuery            Category = "query"
+	CategoryNetwork          Category = "network"
+	CategoryTimeout          Category = "timeout"
+	CategoryRateLimit        Category = "rate_limit"
+	CategoryEngine           Category = "engine"
+	CategoryClusterSuspended Category = "cluster_suspended"
+	CategoryInternal         Category = "internal"
 )
 
 // Error is a classified e6data error. The wrapped cause is retained for logs
@@ -36,6 +37,15 @@ type Error struct {
 }
 
 func (e *Error) Error() string {
+	// For categories whose UserMessage is itself actionable (the user can do
+	// something concrete), return that as the .Error() text so the bubbled
+	// message shown in Grafana panels/toasts is the actionable one instead of
+	// a stack of "category: message: cause" prefixes. The raw cause is still
+	// reachable via errors.Unwrap for logs.
+	switch e.Category {
+	case CategoryClusterSuspended, CategoryAuth, CategoryAuthz, CategoryTimeout, CategoryRateLimit:
+		return e.UserMessage()
+	}
 	if e.cause != nil {
 		return fmt.Sprintf("%s: %s: %v", e.Category, e.Message, e.cause)
 	}
@@ -63,6 +73,8 @@ func (e *Error) UserMessage() string {
 		return "The e6data engine rejected the query: " + e.Message
 	case CategoryNetwork:
 		return "Could not reach the e6data engine. Check the host, port, and TLS settings."
+	case CategoryClusterSuspended:
+		return "The e6data cluster is suspended. Wake it from the e6data console (or wait for auto-resume) and rerun the query."
 	case CategoryTimeout:
 		return "The query exceeded the configured timeout."
 	case CategoryRateLimit:
@@ -113,11 +125,17 @@ func Classify(err error) *Error {
 
 func classifyGRPC(st *status.Status, cause error) *Error {
 	msg := st.Message()
+	lower := strings.ToLower(msg)
+	// e6data signals a suspended cluster as Unavailable with a "cluster is
+	// suspended" message. Surface that as its own category so dashboards see
+	// an actionable user message instead of the generic "engine unavailable".
+	if strings.Contains(lower, "cluster is suspended") || strings.Contains(lower, "cluster suspended") {
+		return newError(CategoryClusterSuspended, "cluster is suspended", cause)
+	}
 	// The engine sometimes returns auth failures as code=Internal with the
 	// "Access denied" / "Invalid session" text in the message (e.g. when a
 	// cached session ID outlives a cluster resume). Detect those by content so
 	// the caller's auth-retry path can invalidate the session and re-auth.
-	lower := strings.ToLower(msg)
 	if strings.Contains(lower, "invalid session") ||
 		strings.Contains(lower, "access denied") ||
 		strings.Contains(lower, "unauthenticated") {
