@@ -6,14 +6,24 @@ import { DEFAULT_QUERY, E6DataSourceOptions, E6Query, E6QueryFormat } from './ty
 
 export class DataSource extends DataSourceWithBackend<E6Query, E6DataSourceOptions> {
   private readonly defaultFormat: E6QueryFormat;
+  /** Datasource-level defaults exposed to the QueryEditor for pre-fill and placeholder hints. */
+  readonly defaultCatalog: string;
+  readonly defaultSchema: string;
 
   constructor(instanceSettings: DataSourceInstanceSettings<E6DataSourceOptions>) {
     super(instanceSettings);
     this.defaultFormat = instanceSettings.jsonData?.defaultQueryFormat ?? 'table';
+    this.defaultCatalog = instanceSettings.jsonData?.catalog ?? '';
+    this.defaultSchema = instanceSettings.jsonData?.database ?? '';
   }
 
   getDefaultQuery(): Partial<E6Query> {
-    return { ...DEFAULT_QUERY, format: this.defaultFormat };
+    return {
+      ...DEFAULT_QUERY,
+      format: this.defaultFormat,
+      catalog: this.defaultCatalog || undefined,
+      schema: this.defaultSchema || undefined,
+    };
   }
 
   /**
