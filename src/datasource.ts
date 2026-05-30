@@ -95,6 +95,11 @@ export class DataSource extends DataSourceWithBackend<E6Query, E6DataSourceOptio
     return this.postResource('validate', { sql: rawSql, catalog, schema });
   }
 
+  /** Live cluster lifecycle (active / suspended / resuming / …) from the engine. */
+  getClusterStatus(): Promise<{ status: string; ready: boolean; error?: string }> {
+    return this.getResource('cluster-status');
+  }
+
   /** Cancel an in-flight query by engine query id. */
   cancelQuery(queryId: string): Promise<{ ok: boolean; error?: string }> {
     return this.postResource('cancel', { queryId });

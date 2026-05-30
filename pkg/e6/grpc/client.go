@@ -332,6 +332,28 @@ func (c *Client) Cancel(ctx context.Context, queryID string) error {
 	return err
 }
 
+// ClusterStatus queries ClusterService.Status across both blue/green strategies
+// and returns the first successful response. Used by the Config editor to
+// surface "Active / Suspended / Resuming" inline next to the Cluster name.
+func (c *Client) ClusterStatus(ctx context.Context) (e6.ClusterState, error) {
+	if c.cluster == nil {
+		return e6.ClusterState{}, errors.New("cluster control plane unavailable")
+	}
+	req := &cluster.ClusterStatusRequest{User: c.cfg.Username, Password: c.cfg.Token}
+	var firstErr error
+	for _, s := range []Strategy{StrategyBlue, StrategyGreen} {
+		resp, err := c.cluster.Status(outgoingContext(ctx, c.cfg.Cluster, "", s), req)
+		if err == nil {
+			status := strings.ToLower(strings.TrimSpace(resp.GetStatus()))
+			return e6.ClusterState{Status: status, Ready: statusReady(resp.GetStatus())}, nil
+		}
+		if firstErr == nil {
+			firstErr = err
+		}
+	}
+	return e6.ClusterState{}, e6.Classify(firstErr)
+}
+
 // Status reports completion and row count for a query.
 func (c *Client) Status(ctx context.Context, queryID string) (e6.QueryStatus, error) {
 	plannerIP, _ := c.active.Load(queryID)

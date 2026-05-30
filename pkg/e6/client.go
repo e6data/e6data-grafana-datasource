@@ -34,8 +34,23 @@ type E6Client interface {
 	Tables(ctx context.Context, catalog, schema string) ([]string, error)
 	Columns(ctx context.Context, catalog, schema, table string) ([]Column, error)
 
+	// ClusterStatus returns the engine's view of the configured cluster's
+	// lifecycle state (e.g. "active", "suspended", "resuming"). Empty when the
+	// engine doesn't expose a cluster control plane.
+	ClusterStatus(ctx context.Context) (ClusterState, error)
+
 	// Close releases pooled connections/sessions held by the client.
 	Close() error
+}
+
+// ClusterState surfaces the engine's cluster lifecycle to the Config UI so
+// users can see whether the configured cluster is reachable / running.
+type ClusterState struct {
+	// Status is the raw lifecycle string from the engine (e.g. "active",
+	// "suspended", "resuming"). Lowercased and trimmed by the implementation.
+	Status string `json:"status"`
+	// Ready reports whether Status maps to a usable cluster (active/running).
+	Ready bool `json:"ready"`
 }
 
 // ExecuteRequest carries everything needed to run one statement.

@@ -39,6 +39,9 @@ func (f *ctrlFake) Status(context.Context, string) (QueryStatus, error) {
 	return QueryStatus{}, nil
 }
 func (f *ctrlFake) Validate(context.Context, ValidateRequest) error { return nil }
+func (f *ctrlFake) ClusterStatus(context.Context) (ClusterState, error) {
+	return ClusterState{Status: "active", Ready: true}, nil
+}
 func (f *ctrlFake) Schemas(context.Context, string) ([]string, error) {
 	return []string{"s"}, nil
 }

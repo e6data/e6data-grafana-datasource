@@ -120,4 +120,7 @@ func (r *RetryClient) Columns(ctx context.Context, catalog, schema, table string
 func (r *RetryClient) Cancel(ctx context.Context, queryID string) error {
 	return r.inner.Cancel(ctx, queryID)
 }
+func (r *RetryClient) ClusterStatus(ctx context.Context) (ClusterState, error) {
+	return r.inner.ClusterStatus(ctx)
+}
 func (r *RetryClient) Close() error { return r.inner.Close() }

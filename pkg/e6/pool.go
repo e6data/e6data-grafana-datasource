@@ -87,6 +87,10 @@ func (l *LimitedClient) Status(ctx context.Context, queryID string) (QueryStatus
 func (l *LimitedClient) Validate(ctx context.Context, req ValidateRequest) error {
 	return l.inner.Validate(ctx, req)
 }
+func (l *LimitedClient) ClusterStatus(ctx context.Context) (ClusterState, error) {
+	// Cheap control-plane call: don't reserve a query slot.
+	return l.inner.ClusterStatus(ctx)
+}
 func (l *LimitedClient) Close() error { return l.inner.Close() }
 
 // limitedRows releases the concurrency slot exactly once, when the stream closes.
