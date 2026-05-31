@@ -6,7 +6,7 @@
 
 Please report suspected vulnerabilities privately via GitHub's
 [private security advisories](https://github.com/e6data/e6data-grafana-datasource/security/advisories/new)
-or by email to `security@e6data.com`. Include reproduction steps, affected
+or by email to `devops@e6data.com`. Include reproduction steps, affected
 versions, and impact. We aim to acknowledge within 3 business days and to ship a
 fix or mitigation within 90 days, coordinating disclosure with you.
 

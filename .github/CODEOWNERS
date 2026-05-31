@@ -1,13 +1,6 @@
 # Default owners for everything in the repo.
-*                       @e6data/grafana-plugin-maintainers
+*                       @e6data/backend
 
-# Backend
-/pkg/                   @e6data/grafana-plugin-maintainers @e6data/backend
-/proto/                 @e6data/engine-api
-
-# Frontend
-/src/                   @e6data/grafana-plugin-maintainers @e6data/frontend
-
-# CI / release / security
-/.github/               @e6data/grafana-plugin-maintainers @e6data/devops
-/docs/security.md       @e6data/security
+# CI / release / security-sensitive config gets devops review as well.
+/.github/               @e6data/backend @e6data/devops
+/.github/workflows/     @e6data/backend @e6data/devops

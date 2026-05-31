@@ -83,8 +83,7 @@ func TestEndToEndQueryThroughRealGRPC(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer client.Close()
-
+	defer func() { _ = client.Close() }()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
@@ -92,8 +91,7 @@ func TestEndToEndQueryThroughRealGRPC(t *testing.T) {
 	if err != nil {
 		t.Fatalf("execute: %v", err)
 	}
-	defer rows.Close()
-
+	defer func() { _ = rows.Close() }()
 	sch := rows.Schema()
 	if len(sch.Columns) != 2 || sch.Columns[0].Name != "id" || sch.Columns[1].EngineType != "STRING" {
 		t.Fatalf("unexpected schema: %+v", sch.Columns)

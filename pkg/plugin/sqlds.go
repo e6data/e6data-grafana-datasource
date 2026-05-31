@@ -209,6 +209,23 @@ func (d *e6Driver) handleValidate(rw http.ResponseWriter, req *http.Request) {
 	writeJSON(rw, http.StatusOK, map[string]any{"valid": true})
 }
 
+// handleClusterStatus reports the engine's view of the configured cluster's
+// lifecycle (active / suspended / resuming) so the Config editor can show a
+// status pill inline next to the Cluster name field.
+func (d *e6Driver) handleClusterStatus(rw http.ResponseWriter, req *http.Request) {
+	c, err := d.metaClient()
+	if err != nil {
+		writeJSON(rw, http.StatusBadGateway, map[string]any{"error": e6.Classify(err).UserMessage()})
+		return
+	}
+	state, err := c.ClusterStatus(req.Context())
+	if err != nil {
+		writeJSON(rw, http.StatusBadGateway, map[string]any{"error": e6.Classify(err).UserMessage()})
+		return
+	}
+	writeJSON(rw, http.StatusOK, state)
+}
+
 func (d *e6Driver) handleCancel(rw http.ResponseWriter, req *http.Request) {
 	var body struct {
 		QueryID string `json:"queryId"`
@@ -254,9 +271,10 @@ func NewDatasource(ctx context.Context, dsi backend.DataSourceInstanceSettings) 
 	ds.Completable = drv
 	ds.EnableRowLimit = true
 	ds.CustomRoutes = map[string]func(http.ResponseWriter, *http.Request){
-		"/catalogs": drv.handleCatalogs,
-		"/validate": drv.handleValidate,
-		"/cancel":   drv.handleCancel,
+		"/catalogs":       drv.handleCatalogs,
+		"/validate":       drv.handleValidate,
+		"/cancel":         drv.handleCancel,
+		"/cluster-status": drv.handleClusterStatus,
 	}
 	if _, err := ds.NewDatasource(ctx, dsi); err != nil {
 		return nil, err

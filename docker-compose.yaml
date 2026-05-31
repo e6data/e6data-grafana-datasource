@@ -1,13 +1,37 @@
-# Local dev / e2e stack: Grafana + the plugin + the mock e6data engine.
+# Turnkey local stack — one command, no local Go/Node needed:
 #
-#   docker compose up --build
-#   open http://localhost:3000  (anonymous admin in dev mode)
+#   1) paste your rotated token into provisioning/datasources/local.yaml
+#      (gitignored; an example file is created the first time you run it.)
+#   2) docker compose up --build
+#   3) open http://localhost:3000 (anonymous admin); the "e6data (live)"
+#      datasource is auto-selected when local.yaml is present.
 #
-# Build the plugin first so ./dist exists:
-#   npm ci && npm run build && mage -v build:linux
+# All of ./provisioning is mounted, so datasources auto-load:
+#   - "e6data (live)" -> your real cluster                (provisioning/datasources/local.yaml)
+#   - "e6data (mock)" -> the in-repo mock engine          (provisioning/datasources/e6data.yaml)
+#                        (run with `--profile mock` so the mock engine starts too)
 
 services:
+  grafana:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GRAFANA_VERSION: ${GRAFANA_VERSION:-latest}
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_LOG_LEVEL: info
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning
+
+  # Optional mock engine that backs the "e6data (mock)" datasource.
+  # Start the stack with the mock too:
+  #   docker compose --profile mock up --build
   mocke6:
+    profiles: ["mock"]
     image: golang:1.26
     working_dir: /src
     volumes:
@@ -15,19 +39,3 @@ services:
     command: sh -c "go run ./tests/mocke6 -addr :50051"
     expose:
       - "50051"
-
-  grafana:
-    image: grafana/grafana:${GRAFANA_VERSION:-latest}
-    depends_on:
-      - mocke6
-    ports:
-      - "3000:3000"
-    environment:
-      GF_DEFAULT_APP_MODE: development
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
-      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: e6data-queryengine-datasource
-      GF_LOG_LEVEL: debug
-    volumes:
-      - ./dist:/var/lib/grafana/plugins/e6data-queryengine-datasource
-      - ./provisioning:/etc/grafana/provisioning

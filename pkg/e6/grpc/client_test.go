@@ -39,8 +39,7 @@ func TestExecuteLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rows.Close()
-
+	defer func() { _ = rows.Close() }()
 	if rows.QueryID() != "q-1" {
 		t.Fatalf("queryID = %q", rows.QueryID())
 	}
@@ -76,7 +75,7 @@ func TestExecuteReauthRetry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected reauth+retry success, got %v", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	if attempts != 2 {
 		t.Fatalf("expected 2 prepare attempts, got %d", attempts)
 	}
@@ -100,7 +99,7 @@ func TestRowsDecodeErrorSurfaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	if rows.Next() {
 		t.Fatal("expected Next to fail on decode error")
 	}

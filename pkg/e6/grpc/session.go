@@ -2,11 +2,11 @@ package grpc
 
 import (
 	"context"
-	"strings"
 	"sync"
 
 	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
+	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
 )
 
 // session owns the authenticated e6data session id and the current blue/green
@@ -18,10 +18,10 @@ type session struct {
 	username string
 	token    string
 
-	mu        sync.Mutex
-	id        string
-	strategy  Strategy
-	engineIP  string // planner IP returned at auth, if any
+	mu       sync.Mutex
+	id       string
+	strategy Strategy
+	engineIP string // planner IP returned at auth, if any
 }
 
 func newSession(eng engine.QueryEngineServiceClient, cluster, username, token string) *session {
@@ -35,7 +35,8 @@ func (s *session) ensure(ctx context.Context) (string, Strategy, error) {
 	if s.id != "" {
 		return s.id, s.strategy, nil
 	}
-	return s.authLocked(ctx)
+	id, strat, err := s.authLocked(ctx)
+	return id, strat, err
 }
 
 // invalidate clears the cached session so the next ensure re-authenticates.
@@ -60,6 +61,7 @@ func (s *session) authLocked(ctx context.Context) (string, Strategy, error) {
 		}
 	}
 	if err != nil {
+		log.DefaultLogger.Warn("e6 authenticate failed", "cluster", s.cluster, "user", s.username, "strategy", strat, "err", err)
 		return "", strat, e6.Classify(err)
 	}
 	s.id = resp.SessionId
@@ -70,25 +72,26 @@ func (s *session) authLocked(ctx context.Context) (string, Strategy, error) {
 	if resp.EngineIP != nil {
 		s.engineIP = *resp.EngineIP
 	}
+	log.DefaultLogger.Info("e6 authenticate ok",
+		"cluster", s.cluster, "user", s.username,
+		"strategy", s.strategy,
+		"sessionIdLen", len(s.id),
+		"engineIP", s.engineIP,
+		"newStrategy", derefString(resp.NewStrategy))
 	if s.id == "" {
 		return "", s.strategy, e6.Classify(errEmptySession)
 	}
 	return s.id, s.strategy, nil
 }
 
+func derefString(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
+}
+
 func (s *session) tryAuth(ctx context.Context, strat Strategy) (*engine.AuthenticateResponse, error) {
 	mdCtx := outgoingContext(ctx, s.cluster, "", strat)
 	return s.eng.Authenticate(mdCtx, &engine.AuthenticateRequest{User: s.username, Password: s.token})
-}
-
-// isStrategyMismatch detects the blue/green wrong-side signal. The reference
-// connector surfaces it as HTTP 456; over gRPC it arrives as an error whose
-// message references the strategy. This is intentionally a heuristic and is
-// covered by session tests.
-func isStrategyMismatch(err error) bool {
-	if err == nil {
-		return false
-	}
-	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "456") || strings.Contains(msg, "strategy")
 }

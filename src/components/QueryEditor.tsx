@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { QueryEditorProps, SelectableValue } from '@grafana/data';
-import { Button, CodeEditor, InlineField, Input, Select, Stack } from '@grafana/ui';
+import { Button, CodeEditor, InlineField, Select, Stack } from '@grafana/ui';
 
 import { DataSource } from '../datasource';
 import { registerE6QLCompletion } from '../e6ql/completion';
@@ -10,12 +10,64 @@ type Props = QueryEditorProps<DataSource, E6Query, E6DataSourceOptions>;
 
 const formatOptions: Array<SelectableValue<E6QueryFormat>> = [
   { label: 'Table', value: 'table' },
-  { label: 'Time series', value: 'time_series' },
+  { label: 'Time series', value: 'timeseries' },
   { label: 'Logs', value: 'logs' },
 ];
 
+const toOption = (v: string): SelectableValue<string> => ({ label: v, value: v });
+
 export function QueryEditor({ query, onChange, onRunQuery, datasource }: Props) {
   const [validation, setValidation] = useState<string | null>(null);
+  const [catalogs, setCatalogs] = useState<string[]>([]);
+  const [catalogsLoading, setCatalogsLoading] = useState(false);
+  const [schemas, setSchemas] = useState<string[]>([]);
+  const [schemasLoading, setSchemasLoading] = useState(false);
+
+  // Pre-fill catalog/schema from the datasource defaults the first time this
+  // editor renders for a query that has neither set. The values then persist
+  // on the query object so the user can see and tweak them.
+  useEffect(() => {
+    const patch: Partial<E6Query> = {};
+    if (query.catalog === undefined && datasource.defaultCatalog) {
+      patch.catalog = datasource.defaultCatalog;
+    }
+    if (query.schema === undefined && datasource.defaultSchema) {
+      patch.schema = datasource.defaultSchema;
+    }
+    if (Object.keys(patch).length) {
+      onChange({ ...query, ...patch });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Load catalog list from the engine on mount.
+  useEffect(() => {
+    let cancelled = false;
+    setCatalogsLoading(true);
+    datasource
+      .getCatalogs()
+      .then((c) => { if (!cancelled) { setCatalogs(c ?? []); } })
+      .catch(() => { if (!cancelled) { setCatalogs([]); } })
+      .finally(() => { if (!cancelled) { setCatalogsLoading(false); } });
+    return () => { cancelled = true; };
+  }, [datasource]);
+
+  // Reload schemas whenever the selected catalog changes.
+  const currentCatalog = query.catalog ?? datasource.defaultCatalog;
+  useEffect(() => {
+    if (!currentCatalog) {
+      setSchemas([]);
+      return;
+    }
+    let cancelled = false;
+    setSchemasLoading(true);
+    datasource
+      .getSchemas(currentCatalog)
+      .then((s) => { if (!cancelled) { setSchemas(s ?? []); } })
+      .catch(() => { if (!cancelled) { setSchemas([]); } })
+      .finally(() => { if (!cancelled) { setSchemasLoading(false); } });
+    return () => { cancelled = true; };
+  }, [datasource, currentCatalog]);
 
   const onSqlChange = (rawSql: string) => onChange({ ...query, rawSql });
 
@@ -24,10 +76,23 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource }: Props) 
     onRunQuery();
   };
 
+  const onCatalogChange = (v: SelectableValue<string>) => {
+    // Reset schema when catalog changes — the previous schema very likely
+    // doesn't exist in the new catalog and would silently misroute the query.
+    onChange({ ...query, catalog: v.value ?? undefined, schema: undefined });
+  };
+
+  const onSchemaChange = (v: SelectableValue<string>) => {
+    onChange({ ...query, schema: v.value ?? undefined });
+  };
+
   const onValidate = async () => {
     const result = await datasource.validateSql(query.rawSql ?? '', query.catalog, query.schema);
     setValidation(result.valid ? 'Valid' : result.error ?? 'Invalid');
   };
+
+  const catalogOptions = catalogs.map(toOption);
+  const schemaOptions = schemas.map(toOption);
 
   return (
     <Stack direction="column" gap={1}>
@@ -35,11 +100,30 @@ export function QueryEditor({ query, onChange, onRunQuery, datasource }: Props) 
         <InlineField label="Format" labelWidth={10}>
           <Select width={20} options={formatOptions} value={query.format ?? 'table'} onChange={onFormatChange} />
         </InlineField>
-        <InlineField label="Catalog" labelWidth={10} tooltip="Overrides the datasource default catalog">
-          <Input width={20} value={query.catalog ?? ''} onChange={(e) => onChange({ ...query, catalog: e.currentTarget.value })} />
+        <InlineField label="Catalog" labelWidth={10} tooltip="Catalog to run against (defaults to the datasource catalog)">
+          <Select
+            width={20}
+            options={catalogOptions}
+            value={query.catalog ? toOption(query.catalog) : null}
+            placeholder={datasource.defaultCatalog || 'catalog'}
+            onChange={onCatalogChange}
+            isLoading={catalogsLoading}
+            isClearable
+            allowCustomValue
+          />
         </InlineField>
-        <InlineField label="Schema" labelWidth={10} tooltip="Overrides the datasource default schema/database">
-          <Input width={20} value={query.schema ?? ''} onChange={(e) => onChange({ ...query, schema: e.currentTarget.value })} />
+        <InlineField label="Schema" labelWidth={10} tooltip="Schema/database to run against (defaults to the datasource database)">
+          <Select
+            width={20}
+            options={schemaOptions}
+            value={query.schema ? toOption(query.schema) : null}
+            placeholder={datasource.defaultSchema || 'schema'}
+            onChange={onSchemaChange}
+            isLoading={schemasLoading}
+            isClearable
+            allowCustomValue
+            disabled={!currentCatalog}
+          />
         </InlineField>
         <Button variant="secondary" onClick={onValidate}>Validate</Button>
         <Button variant="primary" onClick={onRunQuery}>Run query</Button>

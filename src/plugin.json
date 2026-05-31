@@ -26,7 +26,10 @@
       { "name": "License", "url": "https://github.com/e6data/e6data-grafana-datasource/blob/main/LICENSE" },
       { "name": "Report an issue", "url": "https://github.com/e6data/e6data-grafana-datasource/issues/new" }
     ],
-    "screenshots": [],
+    "screenshots": [
+      { "name": "Configuration", "path": "img/screenshot-config.png" },
+      { "name": "Query editor",  "path": "img/screenshot-query-editor.png" }
+    ],
     "version": "%VERSION%",
     "updated": "%TODAY%"
   },

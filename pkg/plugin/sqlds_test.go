@@ -34,6 +34,9 @@ func (f *fakeMeta) Tables(context.Context, string, string) ([]string, error) { r
 func (f *fakeMeta) Columns(context.Context, string, string, string) ([]e6.Column, error) {
 	return f.columns, nil
 }
+func (f *fakeMeta) ClusterStatus(context.Context) (e6.ClusterState, error) {
+	return e6.ClusterState{Status: "active", Ready: true}, nil
+}
 func (f *fakeMeta) Close() error { return nil }
 
 func driverWithMeta(m e6.E6Client) *e6Driver {

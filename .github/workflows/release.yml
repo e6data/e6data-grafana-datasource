@@ -11,19 +11,19 @@ permissions:
 jobs:
   release:
     name: Build, sign, package, publish
-    runs-on: ubuntu-latest
+    runs-on: runs-on=${{ github.run_id }}/runner=4cpu-linux-x64
     env:
       # Community/commercial signing token issued in the Grafana Cloud account.
       GRAFANA_ACCESS_POLICY_TOKEN: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '20', cache: npm }
-      - uses: actions/setup-go@v5
-        with: { go-version: '1.26.3', cache: true }
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26', cache: true }
 
       - name: Resolve version from tag
         id: ver
@@ -57,7 +57,9 @@ jobs:
           echo "zip=${id}-${v}.zip" >> "$GITHUB_OUTPUT"
 
       - name: Validate signed package
-        uses: grafana/plugin-actions/plugincheck@main
+        # grafana/plugin-actions/plugincheck was removed upstream; call the
+        # underlying CLI directly on the packaged zip.
+        run: npx -y @grafana/plugin-validator@latest "${{ steps.pkg.outputs.zip }}"
 
       - name: Extract changelog section
         id: changelog
@@ -65,7 +67,7 @@ jobs:
           awk '/^## /{c++} c==2{exit} c==1{print}' CHANGELOG.md > RELEASE_NOTES.md || true
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           body_path: RELEASE_NOTES.md
           files: |

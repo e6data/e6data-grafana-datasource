@@ -1,5 +1,7 @@
-import React, { ChangeEvent, FormEvent } from 'react';
+import React, { ChangeEvent, FormEvent, useState } from 'react';
 import {
+  Badge,
+  Button,
   FieldSet,
   InlineField,
   InlineSwitch,
@@ -7,8 +9,10 @@ import {
   Select,
   SecretInput,
   SecretTextArea,
+  Stack,
 } from '@grafana/ui';
 import { DataSourcePluginOptionsEditorProps } from '@grafana/data';
+import { getBackendSrv } from '@grafana/runtime';
 
 import { E6DataSourceOptions, E6QueryFormat, E6SecureJsonData } from '../types';
 
@@ -17,9 +21,51 @@ type Props = DataSourcePluginOptionsEditorProps<E6DataSourceOptions, E6SecureJso
 const LABEL_WIDTH = 22;
 const INPUT_WIDTH = 40;
 
+type ClusterPill =
+  | { state: 'idle' }
+  | { state: 'checking' }
+  | { state: 'ok'; status: string; ready: boolean }
+  | { state: 'error'; message: string };
+
+function pillFor(p: ClusterPill) {
+  if (p.state === 'idle') {
+    return null;
+  }
+  if (p.state === 'checking') {
+    return <Badge color="blue" text="Checking…" />;
+  }
+  if (p.state === 'error') {
+    return <Badge color="red" text={`Error: ${p.message}`} />;
+  }
+  const label = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : 'Unknown';
+  return <Badge color={p.ready ? 'green' : 'orange'} text={label} />;
+}
+
 export function ConfigEditor(props: Props) {
   const { options, onOptionsChange } = props;
   const { jsonData, secureJsonFields, secureJsonData } = options;
+  const [pill, setPill] = useState<ClusterPill>({ state: 'idle' });
+
+  const onCheckCluster = async () => {
+    if (!options.id) {
+      // Datasource hasn't been saved yet — the resource route is keyed on id.
+      setPill({ state: 'error', message: 'Save the datasource first' });
+      return;
+    }
+    setPill({ state: 'checking' });
+    try {
+      const resp = await getBackendSrv().get(
+        `/api/datasources/uid/${options.uid}/resources/cluster-status`
+      );
+      if (resp?.error) {
+        setPill({ state: 'error', message: String(resp.error) });
+      } else {
+        setPill({ state: 'ok', status: String(resp?.status ?? ''), ready: !!resp?.ready });
+      }
+    } catch (e: any) {
+      setPill({ state: 'error', message: e?.data?.error ?? e?.message ?? 'failed' });
+    }
+  };
 
   const onJsonChange = <K extends keyof E6DataSourceOptions>(key: K) => (
     event: ChangeEvent<HTMLInputElement>
@@ -63,7 +109,13 @@ export function ConfigEditor(props: Props) {
           <Input width={INPUT_WIDTH} type="number" value={jsonData.port ?? 443} onChange={onJsonChange('port')} />
         </InlineField>
         <InlineField label="Cluster name" labelWidth={LABEL_WIDTH} tooltip="e6data cluster name/UUID">
-          <Input width={INPUT_WIDTH} value={jsonData.clusterName ?? ''} onChange={onJsonChange('clusterName')} />
+          <Stack gap={1} alignItems="center">
+            <Input width={INPUT_WIDTH} value={jsonData.clusterName ?? ''} onChange={onJsonChange('clusterName')} />
+            <Button variant="secondary" size="sm" onClick={onCheckCluster} disabled={pill.state === 'checking'}>
+              Check status
+            </Button>
+            {pillFor(pill)}
+          </Stack>
         </InlineField>
         <InlineField label="Catalog" labelWidth={LABEL_WIDTH}>
           <Input width={INPUT_WIDTH} value={jsonData.catalog ?? ''} onChange={onJsonChange('catalog')} />
@@ -139,7 +191,7 @@ export function ConfigEditor(props: Props) {
             width={INPUT_WIDTH}
             options={[
               { label: 'Table', value: 'table' },
-              { label: 'Time series', value: 'time_series' },
+              { label: 'Time series', value: 'timeseries' },
             ]}
             value={jsonData.defaultQueryFormat ?? 'table'}
             onChange={(v) => onOptionsChange({ ...options, jsonData: { ...jsonData, defaultQueryFormat: v.value as E6QueryFormat } })}

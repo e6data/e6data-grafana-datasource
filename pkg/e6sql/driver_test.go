@@ -20,7 +20,7 @@ type fakeRows struct {
 	idx    int
 }
 
-func (r *fakeRows) QueryID() string        { return "q" }
+func (r *fakeRows) QueryID() string         { return "q" }
 func (r *fakeRows) Schema() e6.ResultSchema { return r.schema }
 func (r *fakeRows) Next() bool              { r.idx++; return r.idx <= len(r.data) }
 func (r *fakeRows) Scan() ([]any, error)    { return r.data[r.idx-1], nil }
@@ -37,8 +37,10 @@ func (c *fakeClient) Ping(context.Context) error { return nil }
 func (c *fakeClient) Execute(context.Context, e6.ExecuteRequest) (e6.Rows, error) {
 	return &fakeRows{schema: c.schema, data: c.rows}, nil
 }
-func (c *fakeClient) Cancel(context.Context, string) error               { return nil }
-func (c *fakeClient) Status(context.Context, string) (e6.QueryStatus, error) { return e6.QueryStatus{}, nil }
+func (c *fakeClient) Cancel(context.Context, string) error { return nil }
+func (c *fakeClient) Status(context.Context, string) (e6.QueryStatus, error) {
+	return e6.QueryStatus{}, nil
+}
 func (c *fakeClient) Validate(context.Context, e6.ValidateRequest) error { return nil }
 func (c *fakeClient) Catalogs(context.Context) ([]string, error)         { return nil, nil }
 func (c *fakeClient) Schemas(context.Context, string) ([]string, error)  { return nil, nil }
@@ -47,6 +49,9 @@ func (c *fakeClient) Tables(context.Context, string, string) ([]string, error) {
 }
 func (c *fakeClient) Columns(context.Context, string, string, string) ([]e6.Column, error) {
 	return nil, nil
+}
+func (c *fakeClient) ClusterStatus(context.Context) (e6.ClusterState, error) {
+	return e6.ClusterState{Status: "active", Ready: true}, nil
 }
 func (c *fakeClient) Close() error { return nil }
 
@@ -66,14 +71,12 @@ func TestQueryThroughDatabaseSQL(t *testing.T) {
 	}
 	connector := NewConnector(func(context.Context) (e6.E6Client, error) { return fc, nil }, "hive", "public", 100)
 	db := sql.OpenDB(connector)
-	defer db.Close()
-
+	defer func() { _ = db.Close() }()
 	sqlRows, err := db.QueryContext(context.Background(), "select id, name, amount, ts from t")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer sqlRows.Close()
-
+	defer func() { _ = sqlRows.Close() }()
 	frame, err := sqlutil.FrameFromRows(sqlRows, -1)
 	if err != nil {
 		t.Fatalf("FrameFromRows: %v", err)

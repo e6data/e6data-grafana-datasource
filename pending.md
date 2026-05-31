@@ -1,131 +1,125 @@
-# Pending work
+# Pending — what's left before publishing to the Grafana plugin catalog
 
-Status snapshot (2026-05-29): the plugin **builds a validator-passing artifact**.
-`npm run build` + `mage buildAll` produce a complete `dist/` (module.js + plugin.json
-+ cross-platform `gpx_e6data_*` binaries) that passes `plugincheck2` with **0 errors**.
-Backend is wired end-to-end (real protobuf+gRPC, hand-written Thrift codec, e2e test);
-frontend typechecks against real `@grafana/*` types; `go vet` clean; backend tests
-**86.9%**. The engine contract is pinned (buf module) and cert-expiry is surfaced in
-CheckHealth. It is now **built on `sqlds`** (ADR-0002 implemented) — the architecture Grafana's
-first-party SQL datasources use. The remaining items are largely external
-(signing token, trial cluster, branding/screenshots). Ordered by priority.
-
-> **Headline architectural item (from the Databricks benchmark):** adopt
-> `grafana/sqlds` via an e6data `database/sql` driver — see
-> [docs/adr/0002-adopt-sqlds-and-sql-driver.md](docs/adr/0002-adopt-sqlds-and-sql-driver.md)
-> and `docs/DESIGN_REVIEW.md`. Every first-party Grafana SQL datasource uses this
-> pattern; our custom backend works but diverges from what reviewers expect.
-> Tracked as epic E11 in `docs/PROJECT_PLAN.md`. **Recommended before catalog review.**
->
-> Recently added (this iteration): retry/backoff, metadata cache, `$__timeGroup`
-> macros, config parity (retries/pause/cache-TTL/default-format/debug), and
-> tooling (Dockerfile, ESLint, Prettier, Jest).
+Status (2026-05-30): the plugin is **catalog-ready as code and assets** (live
+validated end-to-end against the real e6data cluster, sqlds-based,
+SHA-pinned Actions, real screenshots + square logo wired into `plugin.json`,
+Apache-2.0 licensed, validator-passing). The remaining work is **org-level
+configuration in the e6data GitHub org + a Grafana Cloud signing token + a
+human decision about reviewer test access**.
 
 ---
 
-## 1. Make it run (Milestone 1) — mostly DONE
+## What's missing for publishing
 
-- [x] **Generated the wire code.** `pkg/protocol/engine` is real protoc output
-  (`mage proto:gen`). Toolchain: `brew install protobuf thrift` + `go install
-  google.golang.org/protobuf/cmd/protoc-gen-go@latest` and
-  `.../grpc/cmd/protoc-gen-go-grpc@latest`.
-- [x] **Real Thrift codec.** `pkg/protocol/vector` has a hand-written
-  `DecodeChunk`/`EncodeChunk` over the Apache Thrift Go runtime, round-trip tested
-  across 10 types. The decoder in `pkg/e6/grpc/decode.go` is unchanged.
-- [x] **End-to-end proven.** `TestEndToEndQueryThroughRealGRPC` drives the client
-  through a real gRPC server (protobuf + Thrift + decode, incl. NULLs). The mock
-  engine (`tests/mocke6`) builds/runs with no build tag.
-- [x] **Frontend typechecks** against real `@grafana/*` types (`npx tsc --noEmit`
-  clean after `npm install`).
-- [x] **Webpack bundle builds.** Adopted the real create-plugin 7.6.2 `.config`;
-  `npm run build` emits `dist/module.js` + copies `plugin.json`/README/LICENSE/img.
-- [x] **Cross-platform backend binaries** via `mage buildAll` (linux/darwin/windows,
-  amd64+arm64) into `dist/`.
-- [x] **Passes `plugincheck2`** (the Grafana plugin-validator) with **0 errors**
-  (warnings only: unsigned [expected], broken links [repo not yet public], add
-  screenshots).
-- [x] **Cert-expiry surfaced in CheckHealth** (`security.InspectServerCert`, tested).
-- [ ] **Green docker-compose + Playwright e2e** in CI (`docker compose up
-  --build`, then `npm run e2e`).
-- [x] **Validated against a real e6data cluster** (2026-05-29): authenticate,
-  catalogs/schemas/tables discovery, query execution, and decode of
-  INTEGER/STRING/DATE/DOUBLE + NULLs all verified via the env-gated
-  `TestLive` (`pkg/e6/grpc/live_test.go`).
-- [x] **Auto-resume on suspended cluster** — e6data clusters auto-suspend when
-  idle; the client now calls `ClusterService.resume` (vendored `proto/cluster.proto`,
-  `pkg/protocol/cluster`) and waits for ready on a 503, then retries. Validated live.
+### 1. Grafana plugin signing token (REQUIRED)
 
----
+`.github/workflows/release.yml` is wired to sign the packaged zip with
+`@grafana/sign-plugin`, but only runs when `GRAFANA_ACCESS_POLICY_TOKEN` is
+present. Without a signed zip, Grafana will not accept the plugin.
 
-## 2. Blocking — Grafana catalog submission (Milestone 2)
+- Where to get it: **grafana.com → Org → Access Policies → New** with scope
+  `plugins:write`. Bind it to the e6data org's Grafana Cloud account (create
+  the account first if it doesn't exist).
+- Where to put it: **GitHub repo → Settings → Secrets and variables → Actions
+  → New repository secret** named exactly `GRAFANA_ACCESS_POLICY_TOKEN`.
+- Owner: e6data ops / whoever holds the Grafana Cloud admin login.
 
-- [ ] **Reviewer test access.** Grafana reviewers must exercise the plugin. The
-  mock engine helps; also provision a trial e6data cluster or hosted demo.
-  *(needs e6data to provision)*
-- [x] **Contract pinned.** `proto/` is now a buf module (`buf.yaml`) pinned to
-  upstream commit `86f94a9…`; `buf lint`/`buf breaking` available. (Still
-  recommended long-term: a first-party `e6-engine-api` module — ADR-0001.)
-- [x] **Branding / plugin id** set: id `e6data-queryengine-datasource` (org `e6data`),
-  real logo `src/img/logo.png`, author/website e6data; module path + links aligned to
-  `github.com/e6data/e6data-grafana-datasource`. (A square SVG logo would polish the
-  catalog tile later.)
-- [ ] **Screenshots.** `plugin.json` `screenshots` is currently empty (so the
-  validator passes). Capture real config + query-editor screenshots, add them to
-  `src/img/`, and re-add the `screenshots` entries before submission.
-- [ ] **Community signing.** Enable signing on tagged releases (needs the access
-  token secret below); the release workflow already runs `sign-plugin` +
-  `plugincheck`.
-- [ ] **Manual accessibility pass** on the config and query editors.
-- [x] **Adopted `sqlds` (ADR-0002).** `e6Driver` implements `sqlds.Driver` +
-  `Completable` over a `pkg/e6sql` `database/sql` driver; custom backend removed.
-- [ ] **(Hardening) Pin GitHub Actions by commit SHA** in `.github/workflows/*`.
+### 2. Reviewer test access decision (REQUIRED)
+
+Grafana plugin reviewers need to exercise the plugin during review. We
+already ship an in-repo mock engine (`tests/mocke6`) that the docker-compose
+profile starts, so the *minimum* requirement is satisfied. But reviewers
+typically prefer a real cluster:
+
+- **Option A** (recommended) — provide a short-lived trial e6data cluster +
+  credentials in the Grafana plugin submission form. The cluster can be
+  small and limited; reviewers run a handful of queries.
+- **Option B** — point them at the in-repo mock + the live-cluster test
+  pattern documented in `docs/testing-strategy.md`.
+
+Owner: e6data product / cluster ops decision.
+
+### 3. Tag a release and let the workflow run
+
+Once items 1 and 2 are addressed:
+
+```bash
+git tag -a v0.1.0 -m "v0.1.0"
+git push origin v0.1.0
+```
+
+`.github/workflows/release.yml` then:
+1. Builds frontend + cross-platform backend binaries.
+2. Packages the zip.
+3. Signs with `@grafana/sign-plugin` (uses the secret from item 1).
+4. Runs `plugincheck` on the signed artifact.
+5. Attaches the signed zip + SHA-256 to a GitHub Release.
+
+### 4. Submit to Grafana's plugin publishing form
+
+After step 5 produces a GitHub Release:
+
+- Open the Grafana publishing form at
+  <https://grafana.com/grafana/plugins/publish>.
+- Paste the GitHub Release zip URL + the SHA-256 checksum.
+- Wait for Grafana's reviewer feedback; iterate.
 
 ---
 
-## 3. Prerequisites — CI / org setup
+---
 
-- [x] **git init + pushed** to `github.com/e6data/e6data-grafana-datasource` (`main`).
-- [ ] **GitHub secrets:** `GRAFANA_ACCESS_POLICY_TOKEN` (signing, `release.yml`)
-  and optional `SNYK_TOKEN` (`security.yml`).
-- [ ] **CODEOWNERS teams** referenced in `.github/CODEOWNERS`
-  (`@e6data/grafana-plugin-maintainers`, `@e6data/backend`, `@e6data/frontend`,
-  `@e6data/engine-api`, `@e6data/devops`, `@e6data/security`) must exist, or the
-  file must be adjusted.
-- [ ] **Contact emails** in `SECURITY.md` / `CODE_OF_CONDUCT.md`
-  (`security@e6data.com`, `conduct@e6data.com`) — confirm or replace.
+## Closed since the previous pending list
+
+- **Contact emails** — `SECURITY.md` and `CODE_OF_CONDUCT.md` both route to
+  `devops@e6data.com` (real monitored mailbox).
+- **CODEOWNERS teams** — trimmed `.github/CODEOWNERS` to the two teams that
+  actually exist in the e6data GitHub org: `@e6data/backend` (default owner)
+  and `@e6data/devops` (CI / release / workflow review). Branch protection
+  will resolve cleanly.
+
+## What's already done (for context, not to redo)
+
+- **Plugin id** `e6data-queryengine-datasource` finalized; module path
+  `github.com/e6data/e6data-grafana-datasource` aligned.
+- **Square logo** `src/img/logo.png` (200×200, transparent).
+- **Screenshots** `src/img/screenshot-config.png` + `screenshot-query-editor.png`
+  (2000×1177 / 2000×1352), wired into `plugin.json.info.screenshots`.
+- **LICENSE** Apache-2.0 at repo root (bundler copies it into the zip).
+- **README.md / CHANGELOG.md** at repo root (bundler copies both into the zip;
+  webpack/rspack config falls back to `src/README.md` if present, which it is).
+- **grafanaDependency** `>=10.4.0` declared.
+- **Backend binaries** `gpx_e6data_<os>_<arch>` (linux, darwin, windows ×
+  amd64+arm64) built by `mage` in CI.
+- **Validator** `@grafana/plugin-validator` runs in CI on the packaged zip —
+  **0 errors** on last run.
+- **GitHub Actions** all pinned to commit SHAs (supply-chain hardening).
+- **Live-cluster validation** end-to-end against
+  `e6fe361911-ue1a.e6compute.xyz` — auth, prepare, execute, result decode,
+  catalogs/schemas, auto-resume on suspension.
+- **Test coverage** backend ~81% / frontend ~89%, clear of the 80% CI gate.
+- **Docs** README, install/config/security/troubleshooting/developer-guide,
+  ADRs 0001 (transport) + 0002 (sqlds), `docs/examples.md`, design review.
+- **Community health** `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`,
+  PR + issue templates, dependabot/renovate configured.
+- **Single open PR** (`#17` on `feat/docker-turnkey`) bundles the turnkey
+  docker stack + Actions SHA pinning + live-cluster fixes + Config status
+  pill + Query editor dropdowns + classifier improvements.
 
 ---
 
-## 4. Test gaps
+## Post-launch (not blocking)
 
-- [ ] `pkg/e6/grpc` is at 79.1% — the `rows.Next`/`fetch`/`Scan` happy paths need
-  real `DecodeChunk` (covered once codegen lands; integration/e2e will exercise
-  them).
-- [ ] Add a scheduled **contract test** CI job that runs the suite against a real
-  e6data trial cluster to catch wire-contract drift.
-- [x] Frontend coverage now **~89% lines** (18 tests across 6 suites), clears the
-  80% CI gate.
+- Async long-running queries (sqlds v4 has no async; gRPC streams batches
+  within one request today).
+- Column-level, alias-aware autocomplete in `src/e6ql/completion.ts`.
+- Visual query builder (Databricks ships one alongside the SQL editor).
+- Lossless `DECIMAL128` mode (preserve as string vs. float64).
+- OpenTelemetry tracing (Prometheus metrics already exposed).
+- Query history surfacing in the inspector.
+- Additional auth (OAuth2 / SSO / service accounts / JWT).
+- Complete the Trino-gateway transport (`pkg/e6/trino` is a stub).
+- Upstream ask: `listClusters` RPC in `ClusterService` so we can turn the
+  Cluster name input into a live dropdown (currently text + status check).
 
----
-
-## 5. Future enhancements (not blocking)
-
-- [x] **Adopted `sqlds` (ADR-0002)** — `pkg/e6sql` `database/sql` driver +
-  `sqlds.Driver`/`Completable`; query/macro/resource handling now run on the
-  shared framework.
-- [ ] Async long-running queries (sqlds v4 has none; gRPC streams batches today).
-- [ ] Column-level, alias-aware SQL autocomplete (`src/e6ql/completion.ts` is
-  currently keyword + macro + table-name only).
-- [ ] Visual query builder (Databricks ships SQL editor + builder).
-- [ ] Optional **lossless DECIMAL128** mode (preserve as string instead of
-  float64) — see `docs/query-execution.md`.
-- [ ] OpenTelemetry trace export wiring (metrics already exposed).
-- [ ] Query history surfacing in the inspector.
-- [ ] Additional auth: OAuth2 / SSO / service accounts / JWT — interface seams are
-  in place (`docs/authentication.md`).
-- [ ] Complete the Trino-gateway transport (`pkg/e6/trino` is a stub).
-
----
-
-See `docs/roadmap.md` for the milestone view and
-`docs/compliance-checklist.md` for the full catalog checklist.
+See `docs/DESIGN_REVIEW.md`, `docs/compliance-checklist.md`, and
+`docs/roadmap.md` for the full picture.

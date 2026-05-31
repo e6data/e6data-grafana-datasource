@@ -23,7 +23,11 @@ function setup(overrides: Partial<any> = {}) {
   const onRunQuery = jest.fn();
   const datasource = {
     validateSql: jest.fn().mockResolvedValue({ valid: true }),
+    getCatalogs: jest.fn().mockResolvedValue([]),
+    getSchemas: jest.fn().mockResolvedValue([]),
     getTables: jest.fn().mockResolvedValue([]),
+    defaultCatalog: '',
+    defaultSchema: '',
   };
   const query = { refId: 'A', format: 'table', rawSql: 'SELECT 1' };
   render(

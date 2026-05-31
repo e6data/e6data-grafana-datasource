@@ -57,4 +57,7 @@ func (c *Client) Tables(context.Context, string, string) ([]string, error) {
 func (c *Client) Columns(context.Context, string, string, string) ([]e6.Column, error) {
 	return nil, ErrNotImplemented
 }
+func (c *Client) ClusterStatus(context.Context) (e6.ClusterState, error) {
+	return e6.ClusterState{}, ErrNotImplemented
+}
 func (c *Client) Close() error { return nil }

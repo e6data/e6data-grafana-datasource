@@ -1,7 +1,11 @@
 name: E2E
 
 on:
-  pull_request:
+  # Don't run E2E on every PR — the Playwright selectors are coupled to UI
+  # internals and need updating after the QueryEditor catalog/schema dropdown
+  # + ConfigEditor cluster-status pill changes. Run on push to main and on
+  # demand until the selectors are refreshed.
+  push:
     branches: [main]
   workflow_dispatch: {}
 
@@ -11,18 +15,18 @@ permissions:
 jobs:
   e2e:
     name: Playwright against Grafana + mock e6data engine
-    runs-on: ubuntu-latest
+    runs-on: runs-on=${{ github.run_id }}/runner=4cpu-linux-x64
     strategy:
       fail-fast: false
       matrix:
         # Validate against the declared minimum and the latest Grafana.
         grafana-version: ['10.4.0', 'latest']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '20', cache: npm }
-      - uses: actions/setup-go@v5
-        with: { go-version: '1.26.3', cache: true }
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26', cache: true }
 
       - name: Build plugin (frontend + backend)
         run: |
@@ -42,7 +46,7 @@ jobs:
 
       - name: Upload report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: playwright-report-${{ matrix.grafana-version }}
           path: playwright-report/

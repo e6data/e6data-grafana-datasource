@@ -10,7 +10,7 @@ func TestDialInsecure(t *testing.T) {
 	if err != nil {
 		t.Fatalf("insecure dial: %v", err)
 	}
-	defer c.Close()
+	defer func() { _ = c.Close() }()
 	if c.conn == nil {
 		t.Fatal("expected a connection handle")
 	}
@@ -21,7 +21,7 @@ func TestDialTLS(t *testing.T) {
 	if err != nil {
 		t.Fatalf("tls dial: %v", err)
 	}
-	defer c.Close()
+	defer func() { _ = c.Close() }()
 }
 
 func TestDialBadCA(t *testing.T) {

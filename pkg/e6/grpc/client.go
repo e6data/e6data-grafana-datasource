@@ -14,6 +14,8 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/keepalive"
 
+	"github.com/grafana/grafana-plugin-sdk-go/backend/log"
+
 	"github.com/e6data/e6data-grafana-datasource/pkg/e6"
 	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/cluster"
 	"github.com/e6data/e6data-grafana-datasource/pkg/protocol/engine"
@@ -118,7 +120,7 @@ func (c *Client) resume(ctx context.Context) error {
 		return errors.New("cluster client unavailable")
 	}
 	req := &cluster.ResumeRequest{User: c.cfg.Username, Password: c.cfg.Token}
-	var resumeErr error = errors.New("resume not attempted")
+	resumeErr := errors.New("resume not attempted")
 	for _, s := range []Strategy{StrategyBlue, StrategyGreen} {
 		if _, err := c.cluster.Resume(outgoingContext(ctx, c.cfg.Cluster, "", s), req); err == nil {
 			resumeErr = nil
@@ -233,9 +235,28 @@ func (c *Client) Execute(ctx context.Context, req e6.ExecuteRequest) (e6.Rows, e
 
 	var prep *engine.PrepareStatementResponse
 	prepare := func(sessionID string, s Strategy) error {
+		// Match the reference Python connector: send no plannerip header and no
+		// PlannerIp body field on the *first* RPC after authenticate. The engine
+		// picks a planner and returns its engineIP in the response, which the
+		// follow-up Execute/GetResultMetadata/GetNextResultBatch calls use as
+		// their plannerip. Passing the auth-response engineIP here makes the
+		// engine reject the call with "Application error processing RPC".
+		prepReq := &engine.PrepareStatementV2Request{
+			SessionId:   sessionID,
+			Schema:      schema,
+			Catalog:     catalog,
+			QueryString: req.SQL,
+		}
+		log.DefaultLogger.Info("e6 prepareStatementV2",
+			"cluster", c.cfg.Cluster,
+			"strategy", s,
+			"sessionIdLen", len(sessionID),
+			"schema", schema, "catalog", catalog)
 		var perr error
-		prep, perr = c.eng.PrepareStatementV2(outgoingContext(ctx, c.cfg.Cluster, "", s),
-			&engine.PrepareStatementV2Request{SessionId: sessionID, Schema: schema, Catalog: catalog, QueryString: req.SQL})
+		prep, perr = c.eng.PrepareStatementV2(outgoingContext(ctx, c.cfg.Cluster, "", s), prepReq)
+		if perr != nil {
+			log.DefaultLogger.Warn("e6 prepareStatementV2 failed", "err", perr)
+		}
 		return perr
 	}
 	if perr := prepare(sid, strat); perr != nil {
@@ -309,6 +330,28 @@ func (c *Client) Cancel(ctx context.Context, queryID string) error {
 	})
 	c.active.Delete(queryID)
 	return err
+}
+
+// ClusterStatus queries ClusterService.Status across both blue/green strategies
+// and returns the first successful response. Used by the Config editor to
+// surface "Active / Suspended / Resuming" inline next to the Cluster name.
+func (c *Client) ClusterStatus(ctx context.Context) (e6.ClusterState, error) {
+	if c.cluster == nil {
+		return e6.ClusterState{}, errors.New("cluster control plane unavailable")
+	}
+	req := &cluster.ClusterStatusRequest{User: c.cfg.Username, Password: c.cfg.Token}
+	var firstErr error
+	for _, s := range []Strategy{StrategyBlue, StrategyGreen} {
+		resp, err := c.cluster.Status(outgoingContext(ctx, c.cfg.Cluster, "", s), req)
+		if err == nil {
+			status := strings.ToLower(strings.TrimSpace(resp.GetStatus()))
+			return e6.ClusterState{Status: status, Ready: statusReady(resp.GetStatus())}, nil
+		}
+		if firstErr == nil {
+			firstErr = err
+		}
+	}
+	return e6.ClusterState{}, e6.Classify(firstErr)
 }
 
 // Status reports completion and row count for a query.
@@ -441,7 +484,7 @@ type rows struct {
 	err       error
 }
 
-func (r *rows) QueryID() string        { return r.queryID }
+func (r *rows) QueryID() string         { return r.queryID }
 func (r *rows) Schema() e6.ResultSchema { return r.schema }
 
 func (r *rows) Next() bool {

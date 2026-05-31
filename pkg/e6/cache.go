@@ -70,6 +70,9 @@ func (c *CachingClient) Columns(ctx context.Context, catalog, schema, table stri
 
 // Pass-through (never cached).
 func (c *CachingClient) Ping(ctx context.Context) error { return c.inner.Ping(ctx) }
+func (c *CachingClient) ClusterStatus(ctx context.Context) (ClusterState, error) {
+	return c.inner.ClusterStatus(ctx)
+}
 func (c *CachingClient) Execute(ctx context.Context, req ExecuteRequest) (Rows, error) {
 	return c.inner.Execute(ctx, req)
 }

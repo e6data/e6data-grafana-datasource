@@ -30,6 +30,9 @@ func (poolFake) Tables(context.Context, string, string) ([]string, error) {
 func (poolFake) Columns(context.Context, string, string, string) ([]Column, error) {
 	return nil, nil
 }
+func (poolFake) ClusterStatus(context.Context) (ClusterState, error) {
+	return ClusterState{Status: "active", Ready: true}, nil
+}
 func (poolFake) Close() error { return nil }
 
 type noopRows struct{}

@@ -13,7 +13,9 @@ type QueryFormat string
 
 const (
 	FormatTable      QueryFormat = "table"
-	FormatTimeSeries QueryFormat = "time_series"
+	// FormatTimeSeries matches sqlds v4's sqlutil format string "timeseries".
+	// Keep this in sync with the frontend QueryEditor format options.
+	FormatTimeSeries QueryFormat = "timeseries"
 	FormatLogs       QueryFormat = "logs"
 )
 

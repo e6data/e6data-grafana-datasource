@@ -34,9 +34,35 @@ Grafana (browser)  ──► Grafana server ──► e6 backend plugin ──�
 See [docs/architecture.md](docs/architecture.md) and the
 [ADRs](docs/adr/) for the full design and the transport decision record.
 
+## Run it locally — one command (Docker only)
+
+Try the plugin against your own e6data cluster with just Docker — no Go/Node
+toolchain needed. The image multi-stage-builds the plugin from source and
+serves it inside Grafana.
+
+```bash
+# 1. Point a gitignored local provisioning file at your cluster + paste a token
+cp provisioning/datasources/local.yaml.example provisioning/datasources/local.yaml
+$EDITOR provisioning/datasources/local.yaml   # fill in host, cluster, catalog, schema, username, accessToken
+
+# 2. Build and start
+docker compose up --build
+```
+
+Open **http://localhost:3000** (anonymous admin). The "e6data (live)" datasource
+is provisioned and selected by default — open **Explore** and run e.g.
+`SELECT * FROM date_dim LIMIT 100`. (First **Save & test** after an idle cluster
+takes ~60–90 s while auto-resume spins it up; click it again if it times out.)
+
+To also start the in-repo mock engine (for the "e6data (mock)" datasource):
+
+```bash
+docker compose --profile mock up --build
+```
+
 ## Quick start (development)
 
-Prerequisites: Go 1.22+, Node 20+, [Mage](https://magefile.org), Docker.
+Prerequisites: Go 1.26+, Node 20+, [Mage](https://magefile.org), Docker.
 
 ```bash
 # backend
@@ -47,11 +73,6 @@ mage coverage           # run Go tests with coverage
 npm ci
 npm run dev             # watch-build the frontend
 npm test                # jest unit tests
-
-# full stack (Grafana + plugin + mock e6data engine)
-docker compose up --build
-# Grafana on http://localhost:3000 — the e6data data source is auto-provisioned
-# against the in-repo mock engine (tests/mocke6).
 ```
 
 ## Configuration

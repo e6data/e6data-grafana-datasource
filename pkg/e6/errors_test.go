@@ -3,6 +3,7 @@ package e6
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"google.golang.org/grpc/codes"
@@ -31,12 +32,44 @@ func TestClassifyGRPCCodes(t *testing.T) {
 	}
 }
 
+func TestClassifyClusterSuspended(t *testing.T) {
+	// e6data returns suspended-cluster as Unavailable+"cluster is suspended".
+	// We route that to CategoryClusterSuspended so the panel shows an
+	// actionable message ("wake it from the e6data console") rather than the
+	// generic "Could not reach the engine".
+	err := status.Error(codes.Unavailable, "status: 503, cluster is suspended")
+	got := Classify(err)
+	if got.Category != CategoryClusterSuspended {
+		t.Fatalf("suspended => %v, want CategoryClusterSuspended", got.Category)
+	}
+	if msg := got.Error(); !strings.Contains(strings.ToLower(msg), "suspended") {
+		t.Fatalf("Error() should surface the suspended cluster hint, got %q", msg)
+	}
+}
+
 func TestClassifyContext(t *testing.T) {
 	if Classify(context.DeadlineExceeded).Category != CategoryTimeout {
 		t.Fatal("deadline should be timeout")
 	}
 	if Classify(context.Canceled).Category != CategoryQuery {
 		t.Fatal("cancel should be query")
+	}
+}
+
+func TestClassifyGRPCAuthByMessage(t *testing.T) {
+	// The engine returns invalid-session as Internal+text, not Unauthenticated.
+	// Without message inspection, the caller's auth-retry path would never fire
+	// and a stale session ID would wedge every subsequent query.
+	cases := []string{
+		"Access denied. Invalid session user@example.com",
+		"unauthenticated",
+		":\nAccess denied. Invalid session yash.raj@e6data.com",
+	}
+	for _, msg := range cases {
+		got := Classify(status.Error(codes.Internal, msg))
+		if got.Category != CategoryAuth {
+			t.Fatalf("Internal/%q => %v, want CategoryAuth", msg, got.Category)
+		}
 	}
 }
 

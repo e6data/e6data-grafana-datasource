@@ -1,0 +1,27 @@
+# Provisioning template for testing against a real e6data cluster.
+# Copy to local.yaml (gitignored) and fill in your values:
+#
+#   cp provisioning/datasources/local.yaml.example provisioning/datasources/local.yaml
+#   # edit local.yaml, paste your access token, then:
+#   docker compose up --build
+#
+apiVersion: 1
+
+datasources:
+  - name: e6data (live)
+    uid: e6data-live
+    type: e6data-queryengine-datasource
+    access: proxy
+    isDefault: true
+    jsonData:
+      host: REPLACE_WITH_HOST              # e.g. mycluster-ue1a.e6compute.xyz
+      port: 443
+      clusterName: REPLACE_WITH_CLUSTER     # e.g. prod-cluster
+      catalog: REPLACE_WITH_CATALOG         # e.g. glue-1
+      database: REPLACE_WITH_SCHEMA         # e.g. tpcds_1000_delta
+      username: REPLACE_WITH_USERNAME       # e.g. you@e6data.com
+      tlsEnabled: true
+      maxRows: 100000
+      queryTimeoutSeconds: 120
+    secureJsonData:
+      accessToken: REPLACE_WITH_ACCESS_TOKEN
