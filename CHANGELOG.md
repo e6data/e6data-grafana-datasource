@@ -5,7 +5,44 @@ All notable changes to this project are documented here. The format is based on
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases are cut
 from [Conventional Commits](https://www.conventionalcommits.org/).
 
-## [Unreleased]
+## [0.1.0] - 2026-05-31
+
+### Added (v0.1.0)
+- **Turnkey docker stack**: `docker compose up --build` produces a Grafana
+  container with the plugin baked in (no local Go/Node toolchain required).
+- **Catalog/Schema dropdowns** in the QueryEditor, backed by live
+  `/catalogs` and `/schemas` metadata endpoints.
+- **Cluster status pill + Check status button** on the ConfigEditor,
+  surfacing `ClusterService.Status` (Active / Suspended / Resuming).
+- **`docs/REPO_MAP.md`** — navigation index linking every meaningful file.
+- **`docs/examples.md`** — validated timeseries query template.
+- Two catalog screenshots (config page + query editor) and the square
+  200×200 hex mark for the catalog tile.
+
+### Changed (v0.1.0)
+- Error classification + propagation reworked so Grafana shows actionable
+  toasts: "Invalid session" / "Access denied" / "cluster is suspended"
+  surface their UserMessage instead of the generic "An error occurred
+  within the plugin" placeholder. Implemented via `backend.DownstreamError`
+  tagging at the `database/sql` boundary.
+- Query format value standardised on `"timeseries"` (matches sqlds v4's
+  `sqlutil.FormatQueryOption`).
+- `prepareStatementV2` matches the reference Python connector — no
+  plannerip header / body on the first prepare; the engine returns
+  engineIP for the subsequent RPCs to use.
+- CI runners migrated to e6data's `runs-on.com` self-hosted runner pool
+  (was failing to dispatch on GitHub-hosted minutes).
+- Plugin validator step calls `@grafana/plugin-validator` directly
+  (the upstream `grafana/plugin-actions/plugincheck` action was removed).
+- SARIF upload steps marked `continue-on-error` until GitHub Advanced
+  Security is enabled on the repo.
+
+### Fixed (v0.1.0)
+- `package.json` ⇄ `package-lock.json` drift that broke `npm ci` in the
+  Docker frontend stage (lockfile regenerated against the manifest).
+- Stale-session "Invalid session" loops after a cluster resume — the
+  classifier now detects auth content in `code=Internal` responses and
+  triggers the session-invalidate + re-auth path.
 
 ### Added
 - Initial backend data source plugin scaffold for the e6data SQL engine.
