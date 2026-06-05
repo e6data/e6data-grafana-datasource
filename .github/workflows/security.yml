@@ -26,11 +26,11 @@ jobs:
         language: [go, javascript-typescript]
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: github/codeql-action/init@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
+      - uses: github/codeql-action/init@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v3
         with:
           language: ${{ matrix.language }}
-      - uses: github/codeql-action/autobuild@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
-      - uses: github/codeql-action/analyze@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
+      - uses: github/codeql-action/autobuild@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v3
+      - uses: github/codeql-action/analyze@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v3
         # Same as above: don't fail CI on the GHAS-ingest step until Code
         # Security is enabled on the repo. The CodeQL database is built
         # and queries are interpreted; the upload to the Security tab is
@@ -49,7 +49,7 @@ jobs:
         uses: securego/gosec@bd17b2589eb634e511b352f14fc30cb40863eefe # master
         with:
           args: '-no-fail -fmt sarif -out gosec.sarif ./...'
-      - uses: github/codeql-action/upload-sarif@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
+      - uses: github/codeql-action/upload-sarif@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v3
         # GitHub Code Scanning ingest requires the Advanced Security feature
         # to be enabled on the repo. Until ops turns it on, don't fail CI on
         # the upload — the scan output is still in the job logs and the
@@ -98,7 +98,7 @@ jobs:
           # Findings are surfaced in the Security tab via SARIF upload; don't
           # block CI on them (we triage there). Set exit-code: 1 to re-enable.
           exit-code: '0'
-      - uses: github/codeql-action/upload-sarif@03e4368ac7daa2bd82b3e85262f3bf87ee112f57 # v3
+      - uses: github/codeql-action/upload-sarif@8aad20d150bbac5944a9f9d289da16a4b0d87c1e # v3
         continue-on-error: true
         with:
           sarif_file: trivy.sarif
