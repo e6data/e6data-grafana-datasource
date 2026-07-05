@@ -24,7 +24,8 @@
       { "name": "Website", "url": "https://www.e6data.com" },
       { "name": "Documentation", "url": "https://github.com/e6data/e6data-grafana-datasource/blob/main/README.md" },
       { "name": "License", "url": "https://github.com/e6data/e6data-grafana-datasource/blob/main/LICENSE" },
-      { "name": "Report an issue", "url": "https://github.com/e6data/e6data-grafana-datasource/issues/new" }
+      { "name": "Report an issue", "url": "https://github.com/e6data/e6data-grafana-datasource/issues/new/choose" },
+      { "name": "Support", "url": "https://github.com/e6data/e6data-grafana-datasource/blob/main/SUPPORT.md" }
     ],
     "screenshots": [
       { "name": "Configuration", "path": "img/screenshot-config.png" },
